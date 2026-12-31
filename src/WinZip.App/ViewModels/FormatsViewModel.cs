@@ -29,23 +29,25 @@ public sealed class FormatsViewModel : ObservableObject
         _createAll = FormatRegistry.CreateFormats.Select(f => new FormatCardVm
         {
             Name = f.Name,
-            Description = f.Description,
+            Description = Loc.T("L.Format." + f.Id + ".Desc", f.Description),
             ExtensionsText = string.Join("   ", f.Extensions),
             SampleFileName = "archive" + f.Extensions[0],
-            ActionLabel = "Create & extract",
+            ActionLabel = Loc.T("L.Formats.ActionCreateExtract"),
             IsCreate = true,
-            SearchBlob = string.Join(" ", f.Name, f.Description, string.Join(" ", f.Extensions), "create compress pack").ToLowerInvariant(),
+            SearchBlob = string.Join(" ", f.Name, Loc.T("L.Format." + f.Id + ".Desc", f.Description), f.Description,
+                string.Join(" ", f.Extensions), Loc.T("L.Formats.SearchKeysCreate")).ToLowerInvariant(),
         }).ToList();
 
         _extractAll = FormatRegistry.ExtractOnlyFormats.Select(f => new FormatCardVm
         {
             Name = f.Name,
-            Description = f.Description,
+            Description = Loc.T("L.Format." + f.Id + ".Desc", f.Description),
             ExtensionsText = string.Join("   ", f.Extensions),
             SampleFileName = "archive" + f.Extensions[0],
-            ActionLabel = "Extract only",
+            ActionLabel = Loc.T("L.Formats.ActionExtractOnly"),
             IsCreate = false,
-            SearchBlob = string.Join(" ", f.Name, f.Description, string.Join(" ", f.Extensions), "extract open").ToLowerInvariant(),
+            SearchBlob = string.Join(" ", f.Name, Loc.T("L.Format." + f.Id + ".Desc", f.Description), f.Description,
+                string.Join(" ", f.Extensions), Loc.T("L.Formats.SearchKeysExtract")).ToLowerInvariant(),
         }).ToList();
 
         ApplyFilter();
@@ -55,14 +57,14 @@ public sealed class FormatsViewModel : ObservableObject
     public ObservableCollection<FormatCardVm> ExtractCards { get; } = [];
 
     public string SummaryText =>
-        $"{FormatRegistry.CreateFormats.Count} formats to create  •  {FormatRegistry.ExtractOnlyFormats.Count} more to open  •  {FormatRegistry.All.Count} in total";
+        Loc.F("L.Formats.Summary", FormatRegistry.CreateFormats.Count, FormatRegistry.ExtractOnlyFormats.Count, FormatRegistry.All.Count);
 
     public string EngineLine
     {
         get
         {
-            var version = _main.ArchiveService.IsBackendAvailable ? _main.ArchiveService.BackendVersion : "not found";
-            return $"Powered by the 7-Zip {version} engine";
+            var version = _main.ArchiveService.IsBackendAvailable ? _main.ArchiveService.BackendVersion : Loc.T("L.Formats.EngineMissing");
+            return Loc.F("L.Formats.EngineLine", version);
         }
     }
 
@@ -79,7 +81,7 @@ public sealed class FormatsViewModel : ObservableObject
     public bool HasResults => CreateCards.Count + ExtractCards.Count > 0;
     public bool HasCreateResults => CreateCards.Count > 0;
     public bool HasExtractResults => ExtractCards.Count > 0;
-    public string EmptyMessage => $"No formats match \"{SearchText.Trim()}\".";
+    public string EmptyMessage => Loc.F("L.Formats.EmptyMessage", SearchText.Trim());
 
     private void ApplyFilter()
     {

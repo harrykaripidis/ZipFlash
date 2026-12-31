@@ -14,7 +14,7 @@ public partial class ArchiveView : UserControl
 {
     private ArchiveViewModel? _vm;
     private readonly Dictionary<string, TextBlock> _arrows = new();
-    private readonly Dictionary<GridViewColumn, (string Key, string Title, bool RightAligned)> _columns = new();
+    private readonly Dictionary<GridViewColumn, (string Key, string TitleKey, bool RightAligned)> _columns = new();
     private bool _headersBuilt;
 
     public ArchiveView()
@@ -93,11 +93,11 @@ public partial class ArchiveView : UserControl
 
     private void BuildHeaders()
     {
-        _columns[ColName] = ("Name", "Name", false);
-        _columns[ColSize] = ("Size", "Size", true);
-        _columns[ColPacked] = ("Packed", "Packed", true);
-        _columns[ColRatio] = ("Saved", "Saved", true);
-        _columns[ColModified] = ("Modified", "Modified", false);
+        _columns[ColName] = ("Name", "L.Archive.Column.Name", false);
+        _columns[ColSize] = ("Size", "L.Archive.Column.Size", true);
+        _columns[ColPacked] = ("Packed", "L.Archive.Column.Packed", true);
+        _columns[ColRatio] = ("Saved", "L.Archive.Column.Saved", true);
+        _columns[ColModified] = ("Modified", "L.Archive.Column.Modified", false);
 
         foreach (var (column, info) in _columns)
         {
@@ -111,7 +111,7 @@ public partial class ArchiveView : UserControl
                 HorizontalAlignment = info.RightAligned ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            stack.Children.Add(new TextBlock { Text = info.Title, VerticalAlignment = VerticalAlignment.Center });
+            stack.Children.Add(new TextBlock { Text = Loc.T(info.TitleKey), VerticalAlignment = VerticalAlignment.Center });
 
             var arrow = new TextBlock
             {

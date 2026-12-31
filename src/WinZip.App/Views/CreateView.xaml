@@ -10,8 +10,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="2,0,0,6">
-            <TextBlock Text="New archive" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Add files, pick a format and let WinZip do the heavy lifting." Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
+            <TextBlock Text="{DynamicResource L.Create.Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{DynamicResource L.Create.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -32,23 +32,27 @@
 
                     <!-- Header -->
                     <Grid Grid.Row="0" Margin="20,17,16,13">
-                        <StackPanel>
-                            <TextBlock Text="Files to compress" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="{Binding ItemsSummary}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0"/>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Text="{DynamicResource L.Create.FilesToCompress}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ItemsSummary}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button Style="{StaticResource SecondaryButton}" Command="{Binding AddFilesCommand}" Padding="12,8" Margin="0,0,8,0"
-                                    AutomationProperties.Name="Add files">
+                                    AutomationProperties.Name="{DynamicResource L.Create.AddFiles}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="12" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Add files" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Create.AddFiles}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource SecondaryButton}" Command="{Binding AddFolderCommand}" Padding="12,8"
-                                    AutomationProperties.Name="Add folder">
+                                    AutomationProperties.Name="{DynamicResource L.Create.AddFolder}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F4;" FontSize="13" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Add folder" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Create.AddFolder}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -89,8 +93,8 @@
                                                 <TextBlock Text="{Binding LocationText}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="12,0,8,0"/>
-                                            <Button Grid.Column="3" Style="{StaticResource IconButton}" Width="30" Height="30" ToolTip="Remove"
-                                                    AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}"
+                                            <Button Grid.Column="3" Style="{StaticResource IconButton}" Width="30" Height="30" ToolTip="{DynamicResource L.Common.Remove}"
+                                                    AutomationProperties.Name="{Binding RemoveAutomationName}"
                                                     Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" FontSize="13"/>
                                             </Button>
@@ -103,15 +107,15 @@
 
                     <!-- Empty state (drop zone) -->
                     <Grid Grid.Row="1" Margin="16,4,16,8" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"
-                          AutomationProperties.Name="Drop zone">
+                          AutomationProperties.Name="{DynamicResource L.Create.DropZone}">
                         <Rectangle RadiusX="18" RadiusY="18" Stroke="{DynamicResource BorderAccent}" StrokeThickness="1.5" StrokeDashArray="4 4" Fill="{DynamicResource DropZoneBg}"/>
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
                             <Border Width="62" Height="62" CornerRadius="19" Background="{DynamicResource AccentSoft}" HorizontalAlignment="Center">
                                 <!-- Plain panels have no UIA peer, so the name is also placed on this text element to expose the drop zone to automation. -->
-                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="27" Foreground="{DynamicResource Accent}" AutomationProperties.Name="Drop zone"/>
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="27" Foreground="{DynamicResource Accent}" AutomationProperties.Name="{DynamicResource L.Create.DropZone}"/>
                             </Border>
-                            <TextBlock Text="Drag files and folders here" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
-                            <TextBlock Text="or add them with the buttons above. Folders keep their structure inside the archive."
+                            <TextBlock Text="{DynamicResource L.Create.DropTitle}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Create.DropSubtitle}"
                                        FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="300" LineHeight="18" Margin="0,7,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -119,9 +123,14 @@
                     <!-- Footer -->
                     <Border Grid.Row="2" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="20,10,12,10">
                         <Grid>
-                            <TextBlock Text="Tip: you can drop more files anywhere on this page." FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                            <Button Style="{StaticResource LinkButton}" Content="Clear all" Command="{Binding ClearItemsCommand}" HorizontalAlignment="Right"
-                                    Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Clear all"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource L.Create.Tip}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,10,0" ToolTip="{DynamicResource L.Create.Tip}"/>
+                            <Button Grid.Column="1" Style="{StaticResource LinkButton}" Content="{DynamicResource L.Create.ClearAll}" Command="{Binding ClearItemsCommand}" HorizontalAlignment="Right"
+                                    Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{DynamicResource L.Create.ClearAll}"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -140,7 +149,7 @@
                         <!-- Archive card -->
                         <Border Style="{StaticResource CardBorder}" Padding="18,12,18,12" Margin="0,0,0,9">
                             <StackPanel>
-                                <TextBlock Text="ARCHIVE" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                                <TextBlock Text="{DynamicResource L.Create.SectionArchive}" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -149,11 +158,11 @@
                                     <infra:FileTypeBadge FileName="{Binding FormatBadgeFile}" BadgeSize="36" Margin="0,1,12,0"/>
                                     <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding FormatOptions}"
                                               DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedFormatValue, Mode=TwoWay}"
-                                              AutomationProperties.Name="Archive format"/>
+                                              AutomationProperties.Name="{DynamicResource L.Create.ArchiveFormatAutomation}"/>
                                 </Grid>
                                 <TextBlock Text="{Binding FormatDescription}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="16.5" Margin="0,6,0,0"/>
 
-                                <TextBlock Text="ARCHIVE NAME" Style="{StaticResource SectionLabel}" Margin="0,9,0,5"/>
+                                <TextBlock Text="{DynamicResource L.Create.SectionArchiveName}" Style="{StaticResource SectionLabel}" Margin="0,9,0,5"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -161,22 +170,22 @@
                                     </Grid.ColumnDefinitions>
                                     <!-- Local Padding keeps these inputs at the intended 40px height (the style's 12,10 is doubled by the template). -->
                                     <TextBox x:Name="ArchiveNameBox" Style="{StaticResource ModernTextBox}" Padding="11,6" Text="{Binding BaseName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
-                                             AutomationProperties.Name="Archive name"/>
+                                             AutomationProperties.Name="{DynamicResource L.Create.ArchiveNameAutomation}"/>
                                     <Border Grid.Column="1" Background="{DynamicResource BgSurface2}" BorderBrush="{DynamicResource BorderInput}" BorderThickness="1" CornerRadius="10" Padding="12,0" MinHeight="40">
                                         <TextBlock Text="{Binding FormatExtension}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
 
-                                <TextBlock Text="SAVE TO" Style="{StaticResource SectionLabel}" Margin="0,9,0,5"/>
+                                <TextBlock Text="{DynamicResource L.Create.SectionSaveTo}" Style="{StaticResource SectionLabel}" Margin="0,9,0,5"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBox Style="{StaticResource ModernTextBox}" Padding="11,6" Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
-                                             ToolTip="{Binding FullOutputPath}" AutomationProperties.Name="Save to folder"/>
-                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Browse" Padding="14,10" Command="{Binding BrowseOutputCommand}"
-                                            AutomationProperties.Name="Browse output folder"/>
+                                             ToolTip="{Binding FullOutputPath}" AutomationProperties.Name="{DynamicResource L.Create.SaveToAutomation}"/>
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource L.Create.Browse}" Padding="14,10" Command="{Binding BrowseOutputCommand}"
+                                            AutomationProperties.Name="{DynamicResource L.Create.BrowseAutomation}"/>
                                 </Grid>
                                 <!-- Single-line preview; the full path stays available via the tooltip. -->
                                 <TextBlock Text="{Binding OutputPathPreview}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"
@@ -187,7 +196,7 @@
                         <!-- Level card -->
                         <Border Style="{StaticResource CardBorder}" Padding="18,12,18,12" Margin="0,0,0,9">
                             <StackPanel>
-                                <TextBlock Text="COMPRESSION LEVEL" Style="{StaticResource SectionLabel}" Margin="0,0,0,7"/>
+                                <TextBlock Text="{DynamicResource L.Create.SectionCompressionLevel}" Style="{StaticResource SectionLabel}" Margin="0,0,0,7"/>
                                 <Border Background="{DynamicResource SegmentBg}" CornerRadius="12" Padding="4">
                                     <ItemsControl ItemsSource="{Binding LevelOptions}">
                                         <ItemsControl.ItemsPanel>
@@ -199,7 +208,7 @@
                                             <DataTemplate>
                                                 <RadioButton Style="{StaticResource SegmentRadio}" GroupName="CreateLevelGroup" Content="{Binding Label}"
                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="2" Padding="6,5" HorizontalContentAlignment="Center"
-                                                             AutomationProperties.Name="{Binding Label, StringFormat=Compression level {0}}"/>
+                                                             AutomationProperties.Name="{Binding AutomationName}"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -212,18 +221,18 @@
                         <!-- Encryption card -->
                         <Border Style="{StaticResource CardBorder}" Padding="18,12,18,12" Margin="0,0,0,4">
                             <StackPanel>
-                                <TextBlock Text="ENCRYPTION" Style="{StaticResource SectionLabel}" Margin="0,0,0,7"/>
+                                <TextBlock Text="{DynamicResource L.Create.SectionEncryption}" Style="{StaticResource SectionLabel}" Margin="0,0,0,7"/>
                                 <Grid>
                                     <PasswordBox Style="{StaticResource ModernPasswordBox}" Padding="11,6" infra:PasswordBoxHelper.BoundPassword="{Binding Password, Mode=TwoWay}"
-                                                 IsEnabled="{Binding EncryptionSupported}" AutomationProperties.Name="Archive password"/>
+                                                 IsEnabled="{Binding EncryptionSupported}" AutomationProperties.Name="{DynamicResource L.Create.PasswordAutomation}"/>
                                     <!-- Placeholder is painted on top of the opaque input and only while the password is empty. -->
-                                    <TextBlock Text="Password (optional)" Margin="23,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="13"
+                                    <TextBlock Text="{DynamicResource L.Create.PasswordPlaceholder}" Margin="23,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}" FontSize="13"
                                                IsHitTestVisible="False"
                                                Visibility="{Binding Password, Converter={StaticResource TextToVis}, ConverterParameter=invert}"/>
                                 </Grid>
-                                <CheckBox Style="{StaticResource SwitchCheckBox}" Content="Encrypt file names too" Margin="2,8,0,0"
+                                <CheckBox Style="{StaticResource SwitchCheckBox}" Content="{DynamicResource L.Create.EncryptFileNames}" Margin="2,8,0,0"
                                           IsChecked="{Binding EncryptFileNames, Mode=TwoWay}" IsEnabled="{Binding CanEncryptFileNames}"
-                                          AutomationProperties.Name="Encrypt file names"/>
+                                          AutomationProperties.Name="{DynamicResource L.Create.EncryptFileNamesAutomation}"/>
                                 <TextBlock Text="{Binding EncryptionHint}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="2,6,0,0"/>
                             </StackPanel>
                         </Border>
@@ -244,10 +253,10 @@
                         </Grid>
                     </Border>
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}" Padding="20,13" HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Create archive">
+                            AutomationProperties.Name="{DynamicResource L.Create.CreateArchive}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="15" Margin="0,0,9,0"/>
-                            <TextBlock Text="Create archive" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource L.Create.CreateArchive}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>

@@ -10,6 +10,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Dark.xaml"/>
                 <ResourceDictionary Source="Themes/Styles.xaml"/>
+                <!-- UI strings; LocalizationService swaps this dictionary at startup when another language is selected. -->
+                <ResourceDictionary Source="Resources/Strings.en.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Converters -->

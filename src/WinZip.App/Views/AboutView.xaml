@@ -19,7 +19,7 @@
                             <TextBlock Text="{Binding VersionLine}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
                         </Border>
                         <Border Background="{DynamicResource SubtleFill}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,4,11,5" Margin="8,0,0,0">
-                            <TextBlock Text="MIT License" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="{DynamicResource L.About.MitLicense}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
                         </Border>
                     </StackPanel>
                     <TextBlock Text="{Binding Tagline}" FontSize="16.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
@@ -31,24 +31,24 @@
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenRepositoryCommand}" Padding="18,10" Margin="0,0,10,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AD;" FontSize="13" Margin="0,0,8,0"/>
-                                <TextBlock Text="GitHub repository" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource L.About.GitHubRepository}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckForUpdatesCommand}" Padding="15,9" Margin="0,0,10,0" AutomationProperties.Name="Check for updates">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckForUpdatesCommand}" Padding="15,9" Margin="0,0,10,0" AutomationProperties.Name="{DynamicResource L.About.CheckForUpdates}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="13" Margin="0,0,8,0"/>
-                                <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource L.About.CheckForUpdates}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenReleasesCommand}" Padding="15,9" Margin="0,0,10,0" Content="Releases"/>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenIssuesCommand}" Padding="15,9" Content="Report an issue"/>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenReleasesCommand}" Padding="15,9" Margin="0,0,10,0" Content="{DynamicResource L.About.Releases}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenIssuesCommand}" Padding="15,9" Content="{DynamicResource L.About.ReportIssue}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardBorder}" Padding="24,21,24,21" Margin="0,16,0,0">
                 <StackPanel>
-                    <TextBlock Text="CREDITS &amp; LICENSE" Style="{StaticResource SectionLabel}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{DynamicResource L.About.CreditsLicense}" Style="{StaticResource SectionLabel}" Margin="0,0,0,14"/>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -59,9 +59,9 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" FontSize="15" Foreground="{DynamicResource Accent}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Archive engine" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Common.ArchiveEngine}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding EngineLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
-                            <TextBlock Text="7-Zip is © Igor Pavlov and licensed under GNU LGPL 2.1+ with the unRAR restriction. RAR archives are extraction-only." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource L.About.EngineLicense}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
 
@@ -76,7 +76,7 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F1;" FontSize="15" Foreground="{DynamicResource Accent2}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Formats" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Formats.Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding FormatsLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
@@ -93,10 +93,10 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="15" Foreground="{DynamicResource Success}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Open-source license" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.About.OpenSourceLicense}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock Text="{Binding LicenseLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Style="{StaticResource LinkButton}" Content="Read license" Command="{Binding OpenLicenseCommand}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Style="{StaticResource LinkButton}" Content="{DynamicResource L.About.ReadLicense}" Command="{Binding OpenLicenseCommand}" VerticalAlignment="Center"/>
                     </Grid>
                 </StackPanel>
             </Border>

@@ -16,8 +16,9 @@ public sealed class RecentArchive
 
     [JsonIgnore] public string Folder => System.IO.Path.GetDirectoryName(Path) ?? string.Empty;
     [JsonIgnore] public string SizeText => Formatting.FormatBytes(Size);
-    [JsonIgnore] public string TimeText => Formatting.FormatRelativeTime(OpenedAtUtc);
+    [JsonIgnore] public string TimeText => Loc.RelativeTime(OpenedAtUtc);
     [JsonIgnore] public string Subtitle => $"{Format} · {SizeText} · {TimeText}";
+    [JsonIgnore] public string OpenAutomationName => Loc.F("L.Home.OpenRecentAutomation", Name);
     [JsonIgnore] public string FolderDisplay => VisualHelpers.TrimMiddle(Folder, 46);
     [JsonIgnore] public string NameDisplay => VisualHelpers.TrimMiddle(Name, 30);
     [JsonIgnore] public string PathDisplay => VisualHelpers.TrimMiddle(Path, 54);

@@ -41,22 +41,22 @@
                     <TextBlock Text="WinZip" FontFamily="{StaticResource DisplayFont}" FontSize="15.5" FontWeight="Bold"
                                Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="9,0,0,1"/>
                     <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="6,2,6,3" Margin="9,1,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="v1.0" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                        <TextBlock Text="{Binding VersionBadgeText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <Button Style="{StaticResource TitleBarButton}" Command="{Binding ToggleThemeCommand}" ToolTip="{Binding ThemeTooltip}" AutomationProperties.Name="Toggle theme">
+                    <Button Style="{StaticResource TitleBarButton}" Command="{Binding ToggleThemeCommand}" ToolTip="{Binding ThemeTooltip}" AutomationProperties.Name="{DynamicResource L.TitleBar.ToggleTheme}">
                         <TextBlock Style="{StaticResource Glyph}" Text="{Binding ThemeGlyph}" FontSize="14"/>
                     </Button>
                     <Border Width="1" Height="18" Background="{DynamicResource BorderSubtle}" Margin="6,0,8,0"/>
-                    <Button Style="{StaticResource TitleBarButton}" Click="OnMinimizeClick" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+                    <Button Style="{StaticResource TitleBarButton}" Click="OnMinimizeClick" ToolTip="{DynamicResource L.TitleBar.Minimize}" AutomationProperties.Name="{DynamicResource L.TitleBar.Minimize}">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE921;" FontSize="10"/>
                     </Button>
-                    <Button x:Name="MaxButton" Style="{StaticResource TitleBarButton}" Click="OnMaximizeClick" ToolTip="Maximize" AutomationProperties.Name="Maximize">
+                    <Button x:Name="MaxButton" Style="{StaticResource TitleBarButton}" Click="OnMaximizeClick" ToolTip="{DynamicResource L.TitleBar.Maximize}" AutomationProperties.Name="{DynamicResource L.TitleBar.Maximize}">
                         <TextBlock x:Name="MaxGlyph" Style="{StaticResource Glyph}" Text="&#xE922;" FontSize="10"/>
                     </Button>
-                    <Button Style="{StaticResource TitleBarCloseButton}" Click="OnCloseClick" ToolTip="Close" AutomationProperties.Name="Close">
+                    <Button Style="{StaticResource TitleBarCloseButton}" Click="OnCloseClick" ToolTip="{DynamicResource L.TitleBar.Close}" AutomationProperties.Name="{DynamicResource L.TitleBar.Close}">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="10"/>
                     </Button>
                 </StackPanel>
@@ -79,26 +79,26 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" x:Name="PrimaryNav">
-                            <TextBlock Text="WORKSPACE" Style="{StaticResource SectionLabel}" Margin="14,2,0,8"/>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="Home"
+                            <TextBlock Text="{DynamicResource L.Nav.Workspace}" Style="{StaticResource SectionLabel}" Margin="14,2,0,8"/>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="{DynamicResource L.Nav.Home}"
                                          IsChecked="{Binding IsHomeSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="Home">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE80F;" FontSize="16" Margin="0,0,12,0"/>
-                                    <TextBlock Text="Home" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.Home}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="New archive"
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="{DynamicResource L.Nav.NewArchive}"
                                          IsChecked="{Binding IsCreateSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="Create">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="16" Margin="0,0,12,0"/>
-                                    <TextBlock Text="New archive" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.NewArchive}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="Formats"
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="{DynamicResource L.Nav.Formats}"
                                          IsChecked="{Binding IsFormatsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="Formats">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F1;" FontSize="16" Margin="0,0,12,0"/>
-                                    <TextBlock Text="Formats" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.Formats}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                         </StackPanel>
@@ -109,7 +109,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="RECENT" Style="{StaticResource SectionLabel}" Margin="14,0,0,8"/>
+                            <TextBlock Grid.Row="0" Text="{DynamicResource L.Nav.Recent}" Style="{StaticResource SectionLabel}" Margin="14,0,0,8"/>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                                 <Grid>
                                     <ItemsControl ItemsSource="{Binding Recents}">
@@ -135,7 +135,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="Archives you open or create will appear here."
+                                    <TextBlock Text="{DynamicResource L.Nav.RecentEmpty}"
                                                Foreground="{DynamicResource TextMuted}" FontSize="12" TextWrapping="Wrap" Margin="14,2,8,0"
                                                Visibility="{Binding Home.HasRecent, Converter={StaticResource InverseBoolToVis}}"/>
                                 </Grid>
@@ -145,21 +145,21 @@
                         <!-- Footer nav -->
                         <StackPanel Grid.Row="2" x:Name="FooterNav">
                             <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,10,0,10"/>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="Settings"
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="{DynamicResource L.Nav.Settings}"
                                          IsChecked="{Binding IsSettingsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="Settings">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="15" Margin="0,0,12,0"/>
-                                    <TextBlock Text="Settings" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.Settings}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="About"
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="MainNav" AutomationProperties.Name="{DynamicResource L.Nav.About}"
                                          IsChecked="{Binding IsAboutSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="About">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" FontSize="15" Margin="0,0,12,0"/>
-                                    <TextBlock Text="About" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.About}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <TextBlock Text="Open source  •  MIT License" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="14,12,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Nav.OpenSourceMit}" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="14,12,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -206,120 +206,11 @@
                             Command="{Binding Toast.RunActionCommand}" VerticalAlignment="Center" Margin="0,0,2,0"
                             Visibility="{Binding Toast.HasAction, Converter={StaticResource BoolToVis}}"/>
                     <Button Grid.Column="3" Style="{StaticResource IconButton}" Width="26" Height="26" VerticalAlignment="Top"
-                            Command="{Binding Toast.CloseCommand}" ToolTip="Dismiss" Margin="2,-2,-2,-2" AutomationProperties.Name="Dismiss notification">
+                            Command="{Binding Toast.CloseCommand}" ToolTip="{DynamicResource L.Toast.Dismiss}" Margin="2,-2,-2,-2" AutomationProperties.Name="{DynamicResource L.Toast.DismissNotification}">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="9"/>
                     </Button>
                 </Grid>
             </Border>
         </Border>
-
-        <!-- ============================================ Task overlay -->
-        <!-- Entrance (backdrop fade + card pop) and the progress sheen are driven from code-behind;
-             Visibility stays bound to Task.IsActive so the overlay always hides reliably. -->
-        <Grid x:Name="TaskOverlay" Background="{DynamicResource OverlayBackdrop}" Visibility="{Binding Task.IsActive, Converter={StaticResource BoolToVis}}">
-            <Border x:Name="TaskCard" Width="540" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="22"
-                    Background="{DynamicResource BgSurface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" Padding="28,26,28,24"
-                    RenderTransformOrigin="0.5,0.5">
-                <Border.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform x:Name="TaskCardScale" ScaleX="1" ScaleY="1"/>
-                        <TranslateTransform x:Name="TaskCardShift" Y="0"/>
-                    </TransformGroup>
-                </Border.RenderTransform>
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="46" ShadowDepth="14" Direction="270" Opacity="0.45" Color="#000000"/>
-                </Border.Effect>
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Width="46" Height="46" CornerRadius="14" Background="{DynamicResource AccentGradient}" VerticalAlignment="Top" Margin="0,0,15,0">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.35" Color="#4256FF"/>
-                            </Border.Effect>
-                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" FontSize="21" Foreground="#FFFFFF"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Task.Title}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Task.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding Task.PercentText}" FontFamily="{StaticResource DisplayFont}" FontSize="27" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                   Visibility="{Binding Task.IsIndeterminate, Converter={StaticResource InverseBoolToVis}}"/>
-                    </Grid>
-
-                    <!-- Progress bar -->
-                    <Border CornerRadius="6" Height="10" Background="{DynamicResource SegmentBg}" Margin="0,24,0,0" ClipToBounds="True">
-                        <Grid>
-                            <Border x:Name="TaskTrack" CornerRadius="6" Background="Transparent"/>
-                            <Border x:Name="TaskFill" Height="10" CornerRadius="6" Background="{DynamicResource AccentGradient}" HorizontalAlignment="Left" ClipToBounds="True"
-                                    Visibility="{Binding Task.IsIndeterminate, Converter={StaticResource InverseBoolToVis}}">
-                                <Border.Width>
-                                    <MultiBinding Converter="{StaticResource PercentToWidthConverter}">
-                                        <Binding Path="Task.Percent"/>
-                                        <Binding Path="ActualWidth" ElementName="TaskBarHost"/>
-                                    </MultiBinding>
-                                </Border.Width>
-                                <!-- Soft sheen band sweeping across the filled part while the task runs (animated in code-behind). -->
-                                <Grid ClipToBounds="True">
-                                    <Border x:Name="TaskSheen" Width="64" HorizontalAlignment="Left" IsHitTestVisible="False">
-                                        <Border.RenderTransform>
-                                            <TranslateTransform x:Name="TaskSheenShift" X="-64"/>
-                                        </Border.RenderTransform>
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#00FFFFFF" Offset="0"/>
-                                                <GradientStop Color="#59FFFFFF" Offset="0.5"/>
-                                                <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                    </Border>
-                                </Grid>
-                            </Border>
-                            <Border x:Name="TaskBarHost" Height="10" Background="Transparent"/>
-                            <Border Height="10" Width="150" CornerRadius="6" Background="{DynamicResource AccentGradient}" HorizontalAlignment="Left"
-                                    Visibility="{Binding Task.IsIndeterminate, Converter={StaticResource BoolToVis}}">
-                                <Border.RenderTransform>
-                                    <TranslateTransform x:Name="IndeterminateShift" X="-160"/>
-                                </Border.RenderTransform>
-                                <Border.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetName="IndeterminateShift" Storyboard.TargetProperty="X"
-                                                                 From="-160" To="560" Duration="0:0:1.3" RepeatBehavior="Forever">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <SineEase EasingMode="EaseInOut"/>
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Border.Triggers>
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <TextBlock Text="{Binding Task.StatusLine}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"
-                               Margin="2,15,2,0" TextTrimming="CharacterEllipsis" MinHeight="18"/>
-                    <TextBlock Text="{Binding Task.DetailLine}" FontSize="12" Foreground="{DynamicResource TextMuted}"
-                               Margin="2,4,2,0" TextTrimming="CharacterEllipsis" MinHeight="17"/>
-
-                    <Grid Margin="0,20,0,0">
-                        <TextBlock Text="WinZip is using the bundled 7-Zip engine" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
-                        <Button HorizontalAlignment="Right" Style="{StaticResource SecondaryButton}" Padding="18,9" Command="{Binding Task.CancelCommand}"
-                                Visibility="{Binding Task.CanCancel, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="11" Margin="0,0,8,0"/>
-                                <TextBlock Text="Cancel" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Grid>
     </Grid>
 </Window>

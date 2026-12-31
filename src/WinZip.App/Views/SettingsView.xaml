@@ -5,8 +5,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel Margin="30,22,30,28">
 
-            <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Tune WinZip's look, defaults and archive engine." Style="{StaticResource PageSubtitle}" Margin="0,7,0,20"/>
+            <TextBlock Text="{DynamicResource L.Settings.Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{DynamicResource L.Settings.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,7,0,20"/>
 
             <!-- ============================================ Appearance -->
             <Border Style="{StaticResource CardBorder}" Padding="22,19,22,21" Margin="0,0,0,15">
@@ -20,8 +20,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" FontSize="17" Foreground="{DynamicResource Accent2}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Appearance" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Pick a theme, or let WinZip follow your Windows app theme." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Appearance.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Appearance.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Grid>
                     <Border Background="{DynamicResource SegmentBg}" CornerRadius="12" Padding="4" HorizontalAlignment="Left" Margin="0,17,0,0">
@@ -34,11 +34,42 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <RadioButton Style="{StaticResource SegmentRadio}" GroupName="ThemeGroup" Content="{Binding Label}"
-                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}" Padding="22,8" Margin="2,0"/>
+                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}" Padding="22,8" Margin="2,0"
+                                                 AutomationProperties.Name="{Binding Label}"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </Border>
+
+                    <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,17,0,15"/>
+
+                    <!-- Language: option labels are always shown natively (English / Ελληνικά); changing it restarts WinZip. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{DynamicResource L.Settings.Language.Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Language.Hint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{DynamicResource SegmentBg}" CornerRadius="12" Padding="4" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding LanguageOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton Style="{StaticResource SegmentRadio}" GroupName="LanguageGroup" Content="{Binding Label}"
+                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" Padding="20,8" Margin="2,0"
+                                                     AutomationProperties.Name="{Binding Label}" Checked="OnLanguageChecked"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -54,8 +85,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="17" Foreground="{DynamicResource Accent}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Extraction" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Defaults used when you extract an archive." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Extraction.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Extraction.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Grid>
                     <Grid Margin="0,16,0,0">
@@ -64,8 +95,8 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="When files already exist" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Preselected in the Extract dialog. You can always override it there." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Extraction.Overwrite}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Extraction.OverwriteHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding OverwriteChoices}"
                                   DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding OverwriteValue, Mode=TwoWay}"/>
@@ -85,8 +116,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="17" Foreground="{DynamicResource Success}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Compression" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Starting values for every new archive you create." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Grid>
 
@@ -96,8 +127,8 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Default format" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Pre-selected on the New archive page." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.DefaultFormat}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.DefaultFormatHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding FormatChoices}"
                                   DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding FormatValue, Mode=TwoWay}"/>
@@ -111,8 +142,8 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Default compression level" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Normal is a great balance of speed and size." FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.DefaultLevel}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.DefaultLevelHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" ItemsSource="{Binding LevelChoices}"
                                   DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding LevelValue, Mode=TwoWay}"/>
@@ -126,8 +157,8 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Open the archive after creating it" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Jump straight into the archive browser when compression finishes." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.OpenAfter}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Compression.OpenAfterHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource SwitchCheckBox}" IsChecked="{Binding OpenAfterCreate, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     </Grid>
@@ -146,8 +177,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="17" Foreground="{DynamicResource Warning}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Safety" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Keep destructive actions behind a confirmation." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Safety.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Safety.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Grid>
                     <Grid Margin="0,16,0,0">
@@ -156,8 +187,8 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Confirm before removing items" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Ask before deleting files and folders from an archive." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Safety.ConfirmDelete}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Safety.ConfirmDeleteHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource SwitchCheckBox}" IsChecked="{Binding ConfirmDelete, Mode=TwoWay}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     </Grid>
@@ -177,8 +208,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="17" Foreground="{DynamicResource Accent}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Updates" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Keep WinZip current. Updates are downloaded from GitHub releases and verified with SHA-256." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
 
@@ -188,11 +219,11 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Check for updates automatically" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Looks for a new release at most once a day and shows a quiet notification when one is ready." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.AutoCheck}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.AutoCheckHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource SwitchCheckBox}" IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}"
-                                  HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="Check for updates automatically"/>
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L.Settings.Updates.AutoCheck}"/>
                     </Grid>
 
                     <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,15,0,15"/>
@@ -203,15 +234,15 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Current version" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Updated builds install in place: portable copies update themselves, installed copies run the setup." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.CurrentVersion}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Updates.CurrentVersionHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding CurrentVersionText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckForUpdatesCommand}" Padding="13,8" AutomationProperties.Name="Check for updates now">
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckForUpdatesCommand}" Padding="13,8" AutomationProperties.Name="{DynamicResource L.Settings.Updates.CheckNowAutomation}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="13" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Check now" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Settings.Updates.CheckNow}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -231,8 +262,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" FontSize="17" Foreground="{DynamicResource Warning}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Explorer integration" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Use WinZip from Windows Explorer's right-click menu and choose it as your default archive app." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.Title}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
 
@@ -242,12 +273,12 @@
                             <ColumnDefinition Width="290"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Right-click menus &amp; Default apps" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Adds Open, Extract, Extract here and Compress with WinZip to Explorer, and lists WinZip in Open with and Settings → Default apps."
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.MenusTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.MenusHint}"
                                        FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" LineHeight="17" Margin="0,3,0,0"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource SwitchCheckBox}" IsChecked="{Binding IntegrationEnabled, Mode=TwoWay}"
-                                  HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="Explorer integration"/>
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L.Settings.Integration.Title}"/>
                     </Grid>
 
                     <Border Height="1" Background="{DynamicResource BorderSubtle}" Margin="0,15,0,15"/>
@@ -258,14 +289,14 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Default archive app" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Windows lets you pick which app opens .zip, .7z, .rar and more. Open Default apps and select WinZip." FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.DefaultAppTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Integration.DefaultAppHint}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDefaultAppsCommand}" Padding="13,8"
-                                VerticalAlignment="Center" AutomationProperties.Name="Open Windows Default apps">
+                                VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L.Settings.Integration.OpenDefaultAppsAutomation}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE8AD;" FontSize="13" Margin="0,0,8,0"/>
-                                <TextBlock Text="Open Default apps" FontSize="12.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource L.Settings.Integration.OpenDefaultApps}" FontSize="12.5" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -301,8 +332,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" FontSize="17" Foreground="{DynamicResource Danger}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Archive engine" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="WinZip is powered by the bundled 7-Zip console engine." FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{DynamicResource L.Common.ArchiveEngine}" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Settings.Engine.Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="2" Background="{DynamicResource SuccessSoft}" CornerRadius="9" Padding="10,5,11,5" VerticalAlignment="Top">
                             <StackPanel Orientation="Horizontal">
@@ -335,32 +366,32 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="Engine" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
+                        <TextBlock Grid.Row="0" Text="{DynamicResource L.Settings.Engine.Engine}" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding EngineVersion}" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,9"/>
 
-                        <TextBlock Grid.Row="1" Text="Executable" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
+                        <TextBlock Grid.Row="1" Text="{DynamicResource L.Settings.Engine.Executable}" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EnginePath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
                                    Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,9"/>
 
-                        <TextBlock Grid.Row="2" Text="Mode" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
+                        <TextBlock Grid.Row="2" Text="{DynamicResource L.Settings.Engine.Mode}" FontSize="12.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,9"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ModeDetail}" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" Margin="0,0,0,9"/>
 
-                        <TextBlock Grid.Row="3" Text="Settings file" FontSize="12.5" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Grid.Row="3" Text="{DynamicResource L.Settings.Engine.SettingsFile}" FontSize="12.5" Foreground="{DynamicResource TextMuted}"/>
                         <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SettingsPath}" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
                                    Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
                     </Grid>
 
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSettingsFolderCommand}" Padding="14,8" Margin="0,0,10,0" AutomationProperties.Name="Open settings folder">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSettingsFolderCommand}" Padding="14,8" Margin="0,0,10,0" AutomationProperties.Name="{DynamicResource L.Settings.Engine.OpenFolder}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" FontSize="14" Margin="0,0,8,0"/>
-                                <TextBlock Text="Open settings folder" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource L.Settings.Engine.OpenFolder}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RedetectCommand}" Padding="14,8" AutomationProperties.Name="Re-detect archive engine">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RedetectCommand}" Padding="14,8" AutomationProperties.Name="{DynamicResource L.Settings.Engine.RedetectAutomation}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="13" Margin="0,0,8,0"/>
-                                <TextBlock Text="Re-detect engine" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource L.Settings.Engine.Redetect}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>

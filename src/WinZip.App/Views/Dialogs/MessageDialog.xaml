@@ -25,8 +25,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TitleText" Style="{StaticResource PageTitle}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCloseClick" ToolTip="Close" Margin="12,-4,-6,0"
-                        AutomationProperties.Name="Close dialog">
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCloseClick" ToolTip="{DynamicResource L.Common.Close}" Margin="12,-4,-6,0"
+                        AutomationProperties.Name="{DynamicResource L.Common.CloseDialog}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="11"/>
                 </Button>
             </Grid>
@@ -44,7 +44,7 @@
             </Grid>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                <Button x:Name="OkButton" Style="{StaticResource PrimaryButton}" Content="OK" MinWidth="104" IsDefault="True" Click="OnOkClick" AutomationProperties.Name="OK"/>
+                <Button x:Name="OkButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource L.Common.Ok}" MinWidth="104" IsDefault="True" Click="OnOkClick" AutomationProperties.Name="{DynamicResource L.Common.Ok}"/>
             </StackPanel>
         </Grid>
     </Border>

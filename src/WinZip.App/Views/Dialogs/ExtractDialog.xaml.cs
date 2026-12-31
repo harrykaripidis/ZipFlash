@@ -16,18 +16,18 @@ public partial class ExtractDialog : Window
         _request = request;
         InitializeComponent();
 
-        TitleText.Text = request.IsSelection ? "Extract selected items" : "Extract archive";
+        TitleText.Text = request.IsSelection ? Loc.T("L.Extract.TitleSelection") : Loc.T("L.Extract.TitleArchive");
         SubtitleText.Text = request.IsSelection
-            ? $"{Formatting.FormatCount(request.ItemCount, "item")} selected in {request.ArchiveName}"
+            ? Loc.F("L.Extract.SubtitleSelection", Loc.Count(request.ItemCount, "Item"), request.ArchiveName)
             : request.ArchiveName;
 
         DestinationBox.Text = request.DefaultDestination;
 
         OverwriteCombo.ItemsSource = new List<ChoiceItem>
         {
-            new("overwrite", "Overwrite existing files"),
-            new("skip", "Skip existing files"),
-            new("rename", "Auto-rename extracted files"),
+            new("overwrite", Loc.T("L.Overwrite.Overwrite")),
+            new("skip", Loc.T("L.Overwrite.Skip")),
+            new("rename", Loc.T("L.Overwrite.Rename")),
         };
         OverwriteCombo.SelectedValue = request.DefaultOverwrite switch
         {
@@ -40,7 +40,7 @@ public partial class ExtractDialog : Window
         {
             PasswordInput.Password = request.KnownPassword ?? string.Empty;
             PasswordHint.Visibility = Visibility.Visible;
-            PasswordHint.Text = "This archive is encrypted. Enter its password to extract the files.";
+            PasswordHint.Text = Loc.T("L.Extract.PasswordHint");
         }
         else
         {
@@ -67,7 +67,7 @@ public partial class ExtractDialog : Window
 
     private void OnBrowseClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Choose destination folder" };
+        var dialog = new OpenFolderDialog { Title = Loc.T("L.Dialog.ChooseDestinationFolder") };
         try
         {
             var current = DestinationBox.Text.Trim();
@@ -87,7 +87,7 @@ public partial class ExtractDialog : Window
         var destination = DestinationBox.Text.Trim().Trim('"');
         if (string.IsNullOrWhiteSpace(destination))
         {
-            ShowError("Choose a destination folder.");
+            ShowError(Loc.T("L.Extract.ErrorNoDestination"));
             DestinationBox.Focus();
             return;
         }
@@ -96,7 +96,7 @@ public partial class ExtractDialog : Window
         {
             if (!Path.IsPathFullyQualified(destination))
             {
-                ShowError("Enter a full folder path, for example C:\\Users\\You\\Downloads\\Archive.");
+                ShowError(Loc.T("L.Extract.ErrorNotFullPath"));
                 DestinationBox.Focus();
                 return;
             }
@@ -104,14 +104,14 @@ public partial class ExtractDialog : Window
         }
         catch (Exception)
         {
-            ShowError("The destination path isn't valid.");
+            ShowError(Loc.T("L.Extract.ErrorInvalidPath"));
             DestinationBox.Focus();
             return;
         }
 
         if (File.Exists(destination))
         {
-            ShowError("The destination is a file, not a folder. Choose a folder instead.");
+            ShowError(Loc.T("L.Extract.ErrorDestinationIsFile"));
             return;
         }
 
@@ -121,7 +121,7 @@ public partial class ExtractDialog : Window
             password = PasswordInput.Password;
             if (string.IsNullOrEmpty(password))
             {
-                ShowError("Enter the password for this archive.");
+                ShowError(Loc.T("L.Extract.ErrorEnterPassword"));
                 PasswordInput.Focus();
                 return;
             }

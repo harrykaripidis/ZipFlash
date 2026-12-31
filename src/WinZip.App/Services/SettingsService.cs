@@ -7,6 +7,8 @@ namespace WinZip.App.Services;
 public sealed class AppSettings
 {
     public string Theme { get; set; } = "dark";
+    /// <summary>UI language code: "en" (default) or "el".</summary>
+    public string Language { get; set; } = LocalizationService.DefaultLanguage;
     public string OverwriteMode { get; set; } = "overwrite";
     public string CreateFormat { get; set; } = "7z";
     public int CompressionLevel { get; set; } = 5;
@@ -63,11 +65,15 @@ public sealed class SettingsService
             Settings = new AppSettings();
         }
         Sanitize();
+        // Apply the saved language before any view model or window is created, so every initial
+        // Loc.T call and DynamicResource lookup already uses the right dictionary.
+        LocalizationService.Initialize(Settings.Language);
     }
 
     private void Sanitize()
     {
         if (Settings.Theme is not ("dark" or "light" or "system")) Settings.Theme = "dark";
+        Settings.Language = LocalizationService.Normalize(Settings.Language);
         if (Settings.OverwriteMode is not ("overwrite" or "skip" or "rename")) Settings.OverwriteMode = "overwrite";
         if (Settings.CompressionLevel is not (0 or 1 or 3 or 5 or 7 or 9)) Settings.CompressionLevel = 5;
         Settings.CreateFormat ??= "7z";

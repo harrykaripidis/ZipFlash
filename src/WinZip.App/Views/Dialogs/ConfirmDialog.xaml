@@ -24,8 +24,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TitleText" Style="{StaticResource PageTitle}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCancelClick" ToolTip="Close" Margin="12,-4,-6,0"
-                        AutomationProperties.Name="Close dialog">
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCancelClick" ToolTip="{DynamicResource L.Common.Close}" Margin="12,-4,-6,0"
+                        AutomationProperties.Name="{DynamicResource L.Common.CloseDialog}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="11"/>
                 </Button>
             </Grid>
@@ -45,8 +45,8 @@
             </Grid>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" MinWidth="96" IsCancel="True" Margin="0,0,10,0"/>
-                <Button x:Name="ConfirmButton" Style="{StaticResource PrimaryButton}" MinWidth="112" IsDefault="True" Click="OnConfirmClick" AutomationProperties.Name="Confirm action"/>
+                <Button Content="{DynamicResource L.Common.Cancel}" Style="{StaticResource SecondaryButton}" MinWidth="96" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="ConfirmButton" Style="{StaticResource PrimaryButton}" MinWidth="112" IsDefault="True" Click="OnConfirmClick" AutomationProperties.Name="{DynamicResource L.Common.ConfirmAction}"/>
             </StackPanel>
         </Grid>
     </Border>

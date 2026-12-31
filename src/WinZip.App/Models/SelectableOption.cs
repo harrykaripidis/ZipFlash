@@ -7,16 +7,19 @@ public sealed class SelectableOption : ObservableObject
 {
     private bool _isSelected;
 
-    public SelectableOption(string value, string label, string? hint = null)
+    public SelectableOption(string value, string label, string? hint = null, string? automationName = null)
     {
         Value = value;
         Label = label;
         Hint = hint ?? string.Empty;
+        AutomationName = string.IsNullOrEmpty(automationName) ? label : automationName;
     }
 
     public string Value { get; }
     public string Label { get; }
     public string Hint { get; }
+    /// <summary>Accessible name announced by screen readers / UIA; defaults to <see cref="Label"/>.</summary>
+    public string AutomationName { get; }
     public Action<SelectableOption>? Selected { get; set; }
 
     public bool IsSelected

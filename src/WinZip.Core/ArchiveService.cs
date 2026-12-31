@@ -32,23 +32,29 @@ public sealed class ArchiveService
 
         if (FormatRegistry.CompoundOuterCodec(archivePath) is not null)
         {
-            var temp = CreateTempDirectory();
-            try
+            ArchiveListing inner;
+            if (IsGzipCompound(archivePath))
             {
-                await _backend.ExtractAsync(archivePath, temp, new ExtractionOptions { Overwrite = OverwriteMode.Overwrite }, 0, 1, null, ct).ConfigureAwait(false);
-                var tar = FindTarPayload(temp) ?? throw new WinZipException("The TAR payload inside this compressed archive could not be found.");
-                var inner = await _backend.ListAsync(tar, null, ct).ConfigureAwait(false);
-                inner.ArchivePath = archivePath;
-                inner.IsCompoundTar = true;
-                inner.FormatType = FormatRegistry.GetCompoundFormatId(archivePath) ?? inner.FormatType;
-                inner.DisplayFormat = FormatRegistry.FriendlyName(null, archivePath);
-                inner.PhysicalSize = new FileInfo(archivePath).Length;
-                return inner;
+                try
+                {
+                    inner = await TarGzReader.ListAsync(archivePath, ct).ConfigureAwait(false);
+                }
+                catch (TarGzFallbackException)
+                {
+                    // Multi-member gzip or truncated trailer: let the streaming 7-Zip pipeline validate/list it.
+                    inner = await _backend.ListCompoundAsync(archivePath, ct).ConfigureAwait(false);
+                }
             }
-            finally
+            else
             {
-                SafeDeleteDirectory(temp);
+                inner = await _backend.ListCompoundAsync(archivePath, ct).ConfigureAwait(false);
             }
+            inner.ArchivePath = archivePath;
+            inner.IsCompoundTar = true;
+            inner.FormatType = FormatRegistry.GetCompoundFormatId(archivePath) ?? inner.FormatType;
+            inner.DisplayFormat = FormatRegistry.FriendlyName(null, archivePath);
+            inner.PhysicalSize = new FileInfo(archivePath).Length;
+            return inner;
         }
 
         return await _backend.ListAsync(archivePath, password, ct).ConfigureAwait(false);
@@ -70,17 +76,20 @@ public sealed class ArchiveService
 
         if (FormatRegistry.CompoundOuterCodec(archivePath) is not null)
         {
-            var temp = CreateTempDirectory();
-            try
+            if (IsGzipCompound(archivePath))
             {
-                await _backend.ExtractAsync(archivePath, temp, new ExtractionOptions { Overwrite = OverwriteMode.Overwrite }, 0, 1, null, ct).ConfigureAwait(false);
-                var tar = FindTarPayload(temp) ?? throw new WinZipException("The TAR payload inside this compressed archive could not be found.");
-                return await _backend.ExtractAsync(tar, destinationDirectory, options with { Password = null }, 0, 1, onProgress, ct).ConfigureAwait(false);
+                try
+                {
+                    return await TarGzReader.ExtractAsync(archivePath, destinationDirectory, options, 0, 1, onProgress, ct).ConfigureAwait(false);
+                }
+                catch (TarGzFallbackException)
+                {
+                    // Archive contains entries the in-process reader doesn't model (links, unsafe paths, wildcard selection):
+                    // hand it to the streaming 7-Zip pipeline. Nothing has been written to the destination yet.
+                }
             }
-            finally
-            {
-                SafeDeleteDirectory(temp);
-            }
+
+            return await _backend.ExtractCompoundAsync(archivePath, destinationDirectory, options, 0, 1, onProgress, ct).ConfigureAwait(false);
         }
 
         return await _backend.ExtractAsync(archivePath, destinationDirectory, options, 0, 1, onProgress, ct).ConfigureAwait(false);
@@ -97,23 +106,22 @@ public sealed class ArchiveService
 
         if (FormatRegistry.CompoundOuterCodec(archivePath) is not null)
         {
-            await _backend.TestAsync(archivePath, null, 0, 0, 0.25, onProgress, ct).ConfigureAwait(false);
-            var temp = CreateTempDirectory();
-            try
+            if (IsGzipCompound(archivePath))
             {
-                await _backend.ExtractAsync(archivePath, temp, new ExtractionOptions { Overwrite = OverwriteMode.Overwrite }, 0, 1, null, ct).ConfigureAwait(false);
-                var tar = FindTarPayload(temp) ?? throw new WinZipException("The TAR payload inside this compressed archive could not be found.");
-                var tarSize = new FileInfo(tar).Length;
-                return await _backend.TestAsync(tar, null, tarSize, 0.25, 0.75, onProgress, ct).ConfigureAwait(false);
+                try
+                {
+                    return await TarGzReader.TestAsync(archivePath, 0, 0, 1, onProgress, ct).ConfigureAwait(false);
+                }
+                catch (TarGzFallbackException)
+                {
+                    // Multi-member gzip or truncated trailer: validate with the streaming 7-Zip pipeline.
+                }
             }
-            finally
-            {
-                SafeDeleteDirectory(temp);
-            }
+            return await _backend.TestCompoundAsync(archivePath, 0, 0, 1, onProgress, ct).ConfigureAwait(false);
         }
 
-        var listing = await _backend.ListAsync(archivePath, password, ct).ConfigureAwait(false);
-        return await _backend.TestAsync(archivePath, password, listing.TotalSize, 0, 1, onProgress, ct).ConfigureAwait(false);
+        // 7-Zip's test command already reports percent progress; skip the extra listing pass.
+        return await _backend.TestAsync(archivePath, password, 0, 0, 1, onProgress, ct).ConfigureAwait(false);
     }
 
     // ---------------------------------------------------------------- compress
@@ -176,7 +184,49 @@ public sealed class ArchiveService
                 totalBytes, 0, 1, onProgress, ct).ConfigureAwait(false);
         }
 
-        // Layered tarball (tar.gz / tar.xz / tar.bz2): build a temporary .tar, then compress it.
+        // TAR.GZ: stream tar entries straight through GZipStream in a single pass (no temporary .tar, one fewer process).
+        if (compoundCodec == "gzip" && !useFullPaths && sourceArgs.Count == sources.Count)
+        {
+            try
+            {
+                return await TarGzCreator.CreateAsync(
+                    archivePath, sources, sourceArgs, options.Level, totalBytes, 0, 1, onProgress, ct).ConfigureAwait(false);
+            }
+            catch (TarGzFallbackException)
+            {
+                TryDeleteFile(archivePath);
+                // Source tree contains entries the streaming writer doesn't model (reparse points, ...): use the engine.
+            }
+            catch
+            {
+                TryDeleteFile(archivePath);
+                throw;
+            }
+        }
+
+        // TAR.XZ / TAR.BZ2: stream tar entries straight into 7-Zip's stdin (-si) so compression happens in one pass
+        // (no temporary .tar file and no second engine run).
+        if (compoundCodec is "xz" or "bzip2" && !useFullPaths && sourceArgs.Count == sources.Count)
+        {
+            try
+            {
+                return await TarEngineStreamCreator.CreateAsync(
+                    archivePath, _backend.ExePath, compoundCodec, options.Level, options.Threads,
+                    sources, sourceArgs, totalBytes, 0, 1, onProgress, ct).ConfigureAwait(false);
+            }
+            catch (TarGzFallbackException)
+            {
+                TryDeleteFile(archivePath);
+                // Source tree contains entries the streaming writer doesn't model (reparse points, ...): use the engine two-step path.
+            }
+            catch
+            {
+                TryDeleteFile(archivePath);
+                throw;
+            }
+        }
+
+        // Layered tarball fallback (tar.gz / tar.xz / tar.bz2): build a temporary .tar, then compress it.
         var temp = CreateTempDirectory();
         try
         {
@@ -278,11 +328,8 @@ public sealed class ArchiveService
             throw new WinZipException($"The archive could not be found: {archivePath}");
     }
 
-    private static string? FindTarPayload(string directory)
-    {
-        var files = Directory.GetFiles(directory);
-        return files.FirstOrDefault(f => f.EndsWith(".tar", StringComparison.OrdinalIgnoreCase)) ?? files.FirstOrDefault();
-    }
+    private static bool IsGzipCompound(string archivePath) =>
+        string.Equals(FormatRegistry.CompoundOuterCodec(archivePath), "gzip", StringComparison.OrdinalIgnoreCase);
 
     private static (string? WorkingDirectory, List<string> Args, bool UseFullPaths) BuildSourceArguments(IReadOnlyList<string> sources)
     {

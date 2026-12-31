@@ -39,11 +39,16 @@ public sealed class HomeViewModel : ObservableObject
         get
         {
             var hour = DateTime.Now.Hour;
-            return hour is >= 5 and < 12 ? "Good morning" : hour is >= 12 and < 18 ? "Good afternoon" : "Good evening";
+            return hour is >= 5 and < 12 ? Loc.T("L.Home.GreetingMorning")
+                : hour is >= 12 and < 18 ? Loc.T("L.Home.GreetingAfternoon")
+                : Loc.T("L.Home.GreetingEvening");
         }
     }
 
-    public IReadOnlyList<string> FormatChips { get; } = ["7Z", "ZIP", "RAR", "TAR.GZ", "ISO", "WIM", "40+ formats"];
+    /// <summary>Greeting sentence shown on the Home page, e.g. "Good morning — welcome to WinZip".</summary>
+    public string GreetingLine => Loc.F("L.Home.WelcomeLine", Greeting);
+
+    public IReadOnlyList<string> FormatChips { get; } = ["7Z", "ZIP", "RAR", "TAR.GZ", "ISO", "WIM", Loc.T("L.Home.FormatChipMore")];
 
     public ICommand NewArchiveCommand { get; }
     public ICommand OpenArchiveCommand { get; }

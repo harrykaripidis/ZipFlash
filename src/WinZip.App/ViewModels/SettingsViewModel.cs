@@ -23,9 +23,9 @@ public sealed class SettingsViewModel : ObservableObject
 
         ThemeOptions =
         [
-            new SelectableOption("dark", "Dark"),
-            new SelectableOption("light", "Light"),
-            new SelectableOption("system", "System"),
+            new SelectableOption("dark", Loc.T("L.Settings.Theme.Dark")),
+            new SelectableOption("light", Loc.T("L.Settings.Theme.Light")),
+            new SelectableOption("system", Loc.T("L.Settings.Theme.System")),
         ];
         foreach (var option in ThemeOptions)
         {
@@ -35,11 +35,18 @@ public sealed class SettingsViewModel : ObservableObject
             };
         }
 
+        // Language names are always shown in their own language ("English" / "Ελληνικά").
+        // The restart itself is triggered by SettingsView when the user clicks an option (SelectLanguage),
+        // never by the selection binding, so loading the page cannot cause a spurious restart.
+        LanguageOptions = LocalizationService.SupportedLanguages
+            .Select(language => new SelectableOption(language.Code, language.NativeName))
+            .ToList();
+
         OverwriteChoices =
         [
-            new ChoiceItem("overwrite", "Overwrite existing files"),
-            new ChoiceItem("skip", "Skip existing files"),
-            new ChoiceItem("rename", "Auto-rename extracted files"),
+            new ChoiceItem("overwrite", Loc.T("L.Overwrite.Overwrite")),
+            new ChoiceItem("skip", Loc.T("L.Overwrite.Skip")),
+            new ChoiceItem("rename", Loc.T("L.Overwrite.Rename")),
         ];
 
         FormatChoices = FormatRegistry.CreateFormats
@@ -48,12 +55,12 @@ public sealed class SettingsViewModel : ObservableObject
 
         LevelChoices =
         [
-            new ChoiceItem("0", "Store — no compression"),
-            new ChoiceItem("1", "Fastest"),
-            new ChoiceItem("3", "Fast"),
-            new ChoiceItem("5", "Normal — recommended"),
-            new ChoiceItem("7", "Maximum"),
-            new ChoiceItem("9", "Ultra — smallest files"),
+            new ChoiceItem("0", Loc.T("L.LevelChoice.Store")),
+            new ChoiceItem("1", Loc.T("L.Level.Fastest")),
+            new ChoiceItem("3", Loc.T("L.Level.Fast")),
+            new ChoiceItem("5", Loc.T("L.LevelChoice.Normal")),
+            new ChoiceItem("7", Loc.T("L.Level.Maximum")),
+            new ChoiceItem("9", Loc.T("L.LevelChoice.Ultra")),
         ];
 
         OpenRepositoryCommand = new RelayCommand(() => Services.ShellService.OpenUrl(AppInfo.RepoUrl));
@@ -67,12 +74,14 @@ public sealed class SettingsViewModel : ObservableObject
         });
 
         SyncThemeFromSettings();
+        SyncLanguageFromSettings();
         RefreshEngine();
     }
 
     public AppSettings Settings => _main.Settings;
 
     public IReadOnlyList<SelectableOption> ThemeOptions { get; }
+    public IReadOnlyList<SelectableOption> LanguageOptions { get; }
     public IReadOnlyList<ChoiceItem> OverwriteChoices { get; }
     public IReadOnlyList<ChoiceItem> FormatChoices { get; }
     public IReadOnlyList<ChoiceItem> LevelChoices { get; }
@@ -117,18 +126,16 @@ public sealed class SettingsViewModel : ObservableObject
                 Save();
 
                 _main.Toast.Show(MessageKind.Success,
-                    value ? "Explorer integration enabled" : "Explorer integration removed",
-                    value
-                        ? "Right-click an archive to open or extract it, right-click any file to compress it, and pick WinZip in Default apps."
-                        : "WinZip was removed from Explorer right-click menus and from Default apps.");
+                    Loc.T(value ? "L.Settings.Toast.IntegrationEnabledTitle" : "L.Settings.Toast.IntegrationRemovedTitle"),
+                    Loc.T(value ? "L.Settings.Toast.IntegrationEnabledDetail" : "L.Settings.Toast.IntegrationRemovedDetail"));
             }
             catch (Exception ex)
             {
                 App.LogError("ShellIntegration", ex);
                 OnPropertyChanged(); // snap the switch back to its previous state
                 _main.Dialogs.ShowMessage(
-                    value ? "Couldn't enable Explorer integration" : "Couldn't remove Explorer integration",
-                    "Windows rejected the change to the current user's registry.\n\n" + ex.Message,
+                    Loc.T(value ? "L.Settings.Error.EnableIntegrationTitle" : "L.Settings.Error.RemoveIntegrationTitle"),
+                    Loc.F("L.Settings.Error.IntegrationRegistryDetail", ex.Message),
                     MessageKind.Error);
             }
         }
@@ -138,11 +145,11 @@ public sealed class SettingsViewModel : ObservableObject
     {
         get
         {
-            if (!_integrationEnabled) return "Off — WinZip won't appear in Explorer menus or Default apps.";
+            if (!_integrationEnabled) return Loc.T("L.Settings.Integration.StatusOff");
             var exePath = ShellIntegration.ResolveExecutablePath();
             return ShellIntegration.IsRegistered(exePath)
-                ? $"Active for {VisualHelpers.TrimMiddle(exePath, 58)}"
-                : "Enabled — restart WinZip or toggle this switch again to repair the registration.";
+                ? Loc.F("L.Settings.Integration.StatusActive", VisualHelpers.TrimMiddle(exePath, 58))
+                : Loc.T("L.Settings.Integration.StatusNeedsRepair");
         }
     }
 
@@ -209,10 +216,8 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     public bool IsPortable => _main.SettingsService.IsPortable;
-    public string ModeText => IsPortable ? "Portable mode" : "Installed mode";
-    public string ModeDetail => IsPortable
-        ? "Settings are stored as settings.json next to WinZip.exe."
-        : "Settings are stored in %APPDATA%\\WinZip.";
+    public string ModeText => Loc.T(IsPortable ? "L.Settings.ModePortable" : "L.Settings.ModeInstalled");
+    public string ModeDetail => Loc.T(IsPortable ? "L.Settings.ModePortableDetail" : "L.Settings.ModeInstalledDetail");
     public string SettingsPath => _main.SettingsService.SettingsFilePath;
 
     public bool EngineReady { get => _engineReady; private set => SetProperty(ref _engineReady, value); }
@@ -234,19 +239,43 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Called when the user picks a language. Saves the new language and restarts WinZip when it
+    /// differs from the current one; clicking the already active language does nothing.
+    /// </summary>
+    public void SelectLanguage(string? language)
+    {
+        var code = LanguageOptions.FirstOrDefault(o => string.Equals(o.Value, language, StringComparison.OrdinalIgnoreCase))?.Value;
+        if (code is null || LocalizationService.RestartInProgress) return;
+        if (string.Equals(Settings.Language, code, StringComparison.OrdinalIgnoreCase)) return;
+
+        // Persist first: the restarted instance reads the new language from settings.json.
+        Settings.Language = code;
+        Save();
+        LocalizationService.RestartForLanguage();
+    }
+
+    /// <summary>Selects the option matching the saved language without triggering a restart.</summary>
+    public void SyncLanguageFromSettings()
+    {
+        // SetSelectedSilently never raises the selection callback; the view applies changes on user action.
+        foreach (var option in LanguageOptions)
+            option.SetSelectedSilently(string.Equals(option.Value, Settings.Language, StringComparison.OrdinalIgnoreCase));
+    }
+
     public void RefreshEngine()
     {
         EngineReady = _main.ArchiveService.IsBackendAvailable;
         if (EngineReady)
         {
-            EngineStatus = "Engine ready";
+            EngineStatus = Loc.T("L.Settings.Engine.StatusReady");
             EnginePath = _main.ArchiveService.BackendPath;
             EngineVersion = "7-Zip " + _main.ArchiveService.BackendVersion + " (x64)";
         }
         else
         {
-            EngineStatus = "Engine not found";
-            EnginePath = "7z.exe was not found next to WinZip.exe or in Program Files.";
+            EngineStatus = Loc.T("L.Settings.Engine.StatusNotFound");
+            EnginePath = Loc.T("L.Settings.Engine.PathNotFound");
             EngineVersion = "—";
         }
     }
@@ -256,8 +285,8 @@ public sealed class SettingsViewModel : ObservableObject
         var ok = _main.RedetectBackend();
         SyncThemeFromSettings();
         _main.Toast.Show(ok ? MessageKind.Success : MessageKind.Error,
-            ok ? "Archive engine is ready" : "Archive engine not found",
-            ok ? "7-Zip " + _main.ArchiveService.BackendVersion : "Place 7z.exe and 7z.dll next to WinZip.exe and try again.");
+            Loc.T(ok ? "L.Settings.Toast.EngineReadyTitle" : "L.Settings.Toast.EngineNotFoundTitle"),
+            ok ? "7-Zip " + _main.ArchiveService.BackendVersion : Loc.T("L.Settings.Toast.EngineNotFoundDetail"));
     }
 
     private void Save() => _main.SettingsService.NotifyChanged();

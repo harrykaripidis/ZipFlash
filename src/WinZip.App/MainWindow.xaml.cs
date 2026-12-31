@@ -53,7 +53,6 @@ public partial class MainWindow : Window
             PlayIntro();
         }
         SyncToast(ViewModel?.Toast.IsVisible == true, animate: false);
-        SyncTaskOverlay();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -76,7 +75,6 @@ public partial class MainWindow : Window
         {
             _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
             _subscribed.Toast.PropertyChanged -= OnToastPropertyChanged;
-            _subscribed.Task.PropertyChanged -= OnTaskPropertyChanged;
         }
 
         _subscribed = vm;
@@ -85,7 +83,6 @@ public partial class MainWindow : Window
         {
             _subscribed.PropertyChanged += OnViewModelPropertyChanged;
             _subscribed.Toast.PropertyChanged += OnToastPropertyChanged;
-            _subscribed.Task.PropertyChanged += OnTaskPropertyChanged;
         }
     }
 
@@ -226,58 +223,6 @@ public partial class MainWindow : Window
         ToastShift.X = 0;
     }
 
-    // ------------------------------------------------------------ task overlay
-
-    private void OnTaskPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TaskViewModel.IsActive)) SyncTaskOverlay();
-    }
-
-    private void SyncTaskOverlay()
-    {
-        var task = ViewModel?.Task;
-        if (task is null) return;
-
-        if (task.IsActive) PlayTaskEntrance(task.IsIndeterminate);
-        else StopTaskAnimations();
-    }
-
-    /// <summary>
-    /// Backdrop fades in (180 ms) while the card pops in (Opacity 0 → 1, Scale 0.95 → 1, +8px rise,
-    /// 220 ms) and a sheen sweeps across the determinate fill. Base values are the resting state, so
-    /// every clock stops cleanly and the next task animates from scratch.
-    /// </summary>
-    private void PlayTaskEntrance(bool indeterminate)
-    {
-        StopTaskAnimations();
-        if (!Motion.Enabled) return;
-
-        TaskOverlay.BeginAnimation(UIElement.OpacityProperty, Motion.Delayed(0, 1, 0, 180, Motion.QuadOut));
-        TaskCard.BeginAnimation(UIElement.OpacityProperty, Motion.Delayed(0, 1, 0, 220, Motion.CubicOut));
-        TaskCardScale.BeginAnimation(ScaleTransform.ScaleXProperty, Motion.Delayed(0.95, 1, 0, 220, Motion.CubicOut));
-        TaskCardScale.BeginAnimation(ScaleTransform.ScaleYProperty, Motion.Delayed(0.95, 1, 0, 220, Motion.CubicOut));
-        TaskCardShift.BeginAnimation(TranslateTransform.YProperty, Motion.Delayed(8, 0, 0, 220, Motion.CubicOut));
-
-        if (!indeterminate)
-        {
-            // Soft highlight gliding across the filled part (clipped by TaskFill) while the task runs.
-            var sweep = new DoubleAnimation(-64, 620, TimeSpan.FromMilliseconds(1500)) { RepeatBehavior = RepeatBehavior.Forever };
-            sweep.Freeze();
-            TaskSheenShift.BeginAnimation(TranslateTransform.XProperty, sweep);
-        }
-    }
-
-    private void StopTaskAnimations()
-    {
-        TaskOverlay.BeginAnimation(UIElement.OpacityProperty, null);
-        TaskCard.BeginAnimation(UIElement.OpacityProperty, null);
-        TaskCardScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        TaskCardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        TaskCardShift.BeginAnimation(TranslateTransform.YProperty, null);
-        TaskSheenShift.BeginAnimation(TranslateTransform.XProperty, null);
-        TaskSheenShift.X = -64;
-    }
-
     // ------------------------------------------------------------ title bar
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -292,8 +237,9 @@ public partial class MainWindow : Window
         if (MaxGlyph is null || MaxButton is null) return;
         var maximized = WindowState == WindowState.Maximized;
         MaxGlyph.Text = maximized ? "\uE923" : "\uE922";
-        MaxButton.ToolTip = maximized ? "Restore down" : "Maximize";
-        AutomationProperties.SetName(MaxButton, maximized ? "Restore down" : "Maximize");
+        var label = maximized ? Loc.T("L.TitleBar.RestoreDown") : Loc.T("L.TitleBar.Maximize");
+        MaxButton.ToolTip = label;
+        AutomationProperties.SetName(MaxButton, label);
     }
 
     private void OnWindowDragOver(object sender, DragEventArgs e)

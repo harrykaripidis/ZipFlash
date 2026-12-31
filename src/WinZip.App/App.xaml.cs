@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using WinZip.App.Infrastructure;
 using WinZip.App.Models;
 using WinZip.App.Services;
 using WinZip.App.ViewModels;
@@ -15,6 +16,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        SmoothScroll.Register();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) => LogError("AppDomain", args.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -54,8 +56,8 @@ public partial class App : Application
         try
         {
             var dialog = new MessageDialog(
-                "Something went wrong",
-                "WinZip hit an unexpected error, but it can keep running.\n\n" + e.Exception.Message,
+                Loc.T("L.Common.SomethingWentWrong"),
+                Loc.F("L.App.UnexpectedErrorDetail", Loc.Core(e.Exception.Message) ?? e.Exception.Message),
                 MessageKind.Error);
             if (MainWindow is { IsLoaded: true }) dialog.Owner = MainWindow;
             dialog.ShowDialog();

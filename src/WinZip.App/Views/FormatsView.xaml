@@ -12,15 +12,15 @@
         <!-- Header -->
         <Grid Grid.Row="0" Margin="2,0,2,4">
             <StackPanel>
-                <TextBlock Text="Formats" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource L.Formats.Title}" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="{Binding SummaryText}" Style="{StaticResource PageSubtitle}" Margin="0,7,0,0"/>
                 <TextBlock Text="{Binding EngineLine}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0"/>
             </StackPanel>
             <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="270" Margin="0,4,0,0">
                 <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="36,10,12,10" MinHeight="42"
-                         AutomationProperties.Name="Search formats"/>
+                         AutomationProperties.Name="{DynamicResource L.Formats.SearchAutomation}"/>
                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="14" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Left" Margin="13,0,0,0" IsHitTestVisible="False"/>
-                <TextBlock Text="Search formats…" FontSize="13" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="37,0,0,1" IsHitTestVisible="False"
+                <TextBlock Text="{DynamicResource L.Formats.SearchPlaceholder}" FontSize="13" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="37,0,0,1" IsHitTestVisible="False"
                            Visibility="{Binding SearchText, Converter={StaticResource TextToVis}, ConverterParameter=invert}"/>
             </Grid>
         </Grid>
@@ -40,7 +40,7 @@
                 <StackPanel Visibility="{Binding HasCreateResults, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="2,0,14,10">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="CREATE ARCHIVES" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource L.Formats.SectionCreate}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                             <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="7,2,7,3" Margin="10,0,0,0">
                                 <TextBlock Text="{Binding CreateCards.Count}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
                             </Border>
@@ -95,7 +95,7 @@
                 <StackPanel Visibility="{Binding HasExtractResults, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="2,10,14,10">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="OPEN &amp; EXTRACT" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource L.Formats.SectionExtract}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                             <Border Background="{DynamicResource SubtleFill}" CornerRadius="6" Padding="7,2,7,3" Margin="10,0,0,0">
                                 <TextBlock Text="{Binding ExtractCards.Count}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
                             </Border>

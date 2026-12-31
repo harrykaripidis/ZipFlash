@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- **Pause / Resume** for compression, extraction, integrity tests and add-to-archive: suspends/resumes the 7-Zip engine processes (including both processes of streaming `.tar.xz`/`.tar.bz2`/`.tar.zst`), and cooperatively pauses the in-process `.tar.gz` reader/creator. The progress window gains a Pause/Resume button, an amber **PAUSED** pill and a "Paused — progress is frozen until you press Resume." line; the sheen freezes while paused, speed/ETA/elapsed exclude paused time, and Cancel/Esc still works while paused and cleans up partial files. Pausing is not offered for opening/listing, refresh, update checks or removing entries.
+- **Compact progress window**: compressing, extracting, testing and update checks now run in one small dialog-sized window (580 px wide — the same size as the Extract box) instead of a large overlay covering the main window. It appears only for tasks running longer than ~180 ms, disables the main window while open, supports Cancel/Esc, and closes itself automatically.
+- **Smooth animated scrolling** everywhere: mouse-wheel scrolling glides with a 200 ms ease-out animation in pages, the sidebar, the archive list, dialogs and popup lists; rapid wheel notches accumulate and retarget smoothly, Shift+wheel scrolls horizontally, and it respects Windows' animation setting.
+- **Greek (Ελληνικά) language support**: new **Language** selector in Settings → Appearance (English / Ελληνικά); the app restarts instantly in the chosen language. The interface, dialogs, tooltips, validation messages and format descriptions are localized.
+- **Windows 11 top-level context menu**: WinZip appears directly in the first Windows 11 right-click menu (like WinRAR) with a **WinZip** cascading submenu — *Extract here with WinZip*, *Extract to folder…*, *Open with WinZip* for archives and *Compress with WinZip…* for files, folders and folder backgrounds. Implemented with a native `IExplorerCommand` shell extension shipped in a signed sparse MSIX package; the classic registry verbs stay as a fallback.
+- **Update checks on every launch**: WinZip now checks GitHub for a newer release each time it starts (no 24-hour throttle) and shows the "Update available" toast every launch until you update. The checks remain silent, non-blocking, optional in Settings, and can be disabled with `WINZIP_NO_UPDATE_CHECK=1`.
+- **Normal installer updates only**: the updater always downloads `WinZip-<version>-win-x64-setup.exe` (the regular Windows setup) and never downloads or applies the portable ZIP.
+
+### Performance
+
+- **Layered tarballs are dramatically faster**:
+  - `.tar.gz` / `.tgz` creation is now a single in-process pass (the built-in tar writer feeding `GZipStream` directly, with no temporary `.tar` on disk); listing, testing and extraction run in-process too, with fallback to 7-Zip for links, special entries or concatenated gzip files.
+  - `.tar.xz`, `.tar.bz2` and `.tar.zst` listing/testing/extraction now stream the decompressed TAR straight into 7-Zip — no temporary `.tar` extraction step.
+  - `.tar.xz` / `.tar.bz2` creation now streams the TAR straight into 7-Zip's stdin — no temporary `.tar` file. Interleaved benchmarks against raw 7-Zip two-step CLI show ~22% faster small `.tar.bz2` creation and ~6% (bz2) / ~9% (xz) faster 100 MB mixed-tarball creation, with identical archive sizes.
+  - Benchmarks on a 100 MB mixed dataset (median): `tar.gz` create **4.38 s → 1.35 s** (3.2× faster; raw 7-Zip two-step: 4.47 s), list **188 ms → 41.5 ms** (4.5×), extract **422 ms → 275 ms** (1.5×), test **307 ms → 36.9 ms** (8.3×). With 1,500 small files, list/test drop from ~80 ms to ~4 ms.
+- **ZIP / 7Z stay at parity with raw 7-Zip 26.02** (the same engine invocation is used), while removing duplicate work: "Test archive" no longer lists the whole archive first (ZIP test ~2× faster; many-file ZIP test 89.5 → 44.7 ms).
+- **Fixed live progress for 7Z/TAR operations**: 7-Zip 26 prints progress lines without the numeric item column (`6% + file`); the parser now accepts both formats, so percentages and speed animate correctly for every format.
+- Per-operation fixed overhead: ~17–25 ms for single-step 7Z/ZIP (engine process startup, the same as running 7z.exe), under 2 ms for in-process `.tar.gz`.
+
+- **Faster startup**: release builds are now ReadyToRun-compiled and no longer compressed inside the single-file executable — launching takes about **0.7 s** (down from ~1.0 s) and the very first launch about **1.2 s** (down from ~7.7 s); the portable ZIP and setup still compress the executable for download.
+- **Responsive New Archive page**: adding large folders no longer blocks the UI while their total size is summed — folder sizes are calculated in the background and appear as they finish.
+
+### Changed
+
+- Title-bar version badge now reflects the running version (`v1.1`).
+- Version metadata bumped to 1.1.0 across the app, installer and release workflow.
+
+### Fixed
+
+- Progress bars stuck at 0% for 7Z/TAR creation, extraction and testing.
+- Progress speed and ETA no longer count time spent paused.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added
@@ -40,4 +76,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - WinZip is an independent open-source project and is not affiliated with Corel Corporation or the commercial WinZip product.
 
 [Unreleased]: https://github.com/harrykaripidis/WinZip/commits/main
-[1.0.0]: https://github.com/harrykaripidis/WinZip/releases
+[1.1.0]: https://github.com/harrykaripidis/WinZip/releases/tag/v1.1.0
+[1.0.0]: https://github.com/harrykaripidis/WinZip/releases/tag/v1.0.0

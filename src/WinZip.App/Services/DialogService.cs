@@ -37,7 +37,8 @@ public sealed class DialogService
 
     public void ShowMessage(string title, string message, MessageKind kind = MessageKind.Info)
     {
-        var dialog = new MessageDialog(title, message, kind) { Owner = Owner };
+        // Messages coming from WinZip.Core exceptions are authored in English; translate the known ones.
+        var dialog = new MessageDialog(title, Loc.Core(message) ?? message, kind) { Owner = Owner };
         dialog.ShowDialog();
     }
 

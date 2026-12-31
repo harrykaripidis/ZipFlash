@@ -9,8 +9,8 @@ public partial class PasswordDialog : Window
     {
         InitializeComponent();
         SubtitleText.Text = retry
-            ? $"That password didn't work. Enter the password for “{archiveName}” to try again."
-            : $"“{archiveName}” is encrypted. Enter its password to continue.";
+            ? Loc.F("L.Password.SubtitleRetry", archiveName)
+            : Loc.F("L.Password.Subtitle", archiveName);
 
         if (!string.IsNullOrWhiteSpace(errorMessage))
         {
@@ -44,7 +44,7 @@ public partial class PasswordDialog : Window
     {
         if (string.IsNullOrEmpty(PwBox.Password))
         {
-            ErrorText.Text = "Enter the archive password.";
+            ErrorText.Text = Loc.T("L.Password.ErrorEmpty");
             ErrorText.Visibility = Visibility.Visible;
             PwBox.Focus();
             return;

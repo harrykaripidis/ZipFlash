@@ -9,10 +9,8 @@
             <!-- Greeting -->
             <Grid Margin="2,0,2,18">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource PageTitle}">
-                        <Run Text="{Binding Greeting, Mode=OneWay}"/><Run Text=" — welcome to WinZip"/>
-                    </TextBlock>
-                    <TextBlock Text="Compress, extract and explore archives at lightning speed." Style="{StaticResource PageSubtitle}" Margin="0,7,0,0"/>
+                    <TextBlock Text="{Binding GreetingLine}" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="{DynamicResource L.Home.Tagline}" Style="{StaticResource PageSubtitle}" Margin="0,7,0,0"/>
                 </StackPanel>
             </Grid>
 
@@ -55,22 +53,22 @@
                                 <DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270" Opacity="0.4" Color="#101A6B"/>
                             </Image.Effect>
                         </Image>
-                        <TextBlock Text="Drop files or archives here" FontFamily="{StaticResource DisplayFont}" FontSize="25" FontWeight="SemiBold"
+                        <TextBlock Text="{DynamicResource L.Home.HeroTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="25" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" Margin="0,20,0,0"/>
-                        <TextBlock Text="Archives open instantly. Anything else becomes a new archive." FontSize="13.5"
+                        <TextBlock Text="{DynamicResource L.Home.HeroSubtitle}" FontSize="13.5" TextAlignment="Center" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewArchiveCommand}" Padding="21,12" Margin="0,0,12,0" AutomationProperties.Name="New archive">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewArchiveCommand}" Padding="21,12" Margin="0,0,12,0" AutomationProperties.Name="{DynamicResource L.Nav.NewArchive}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="14" Margin="0,0,9,0"/>
-                                    <TextBlock Text="New archive" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Nav.NewArchive}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenArchiveCommand}" Padding="19,11" AutomationProperties.Name="Open archive">
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenArchiveCommand}" Padding="19,11" AutomationProperties.Name="{DynamicResource L.Home.OpenArchive}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE838;" FontSize="15" Margin="0,0,9,0"/>
-                                    <TextBlock Text="Open archive" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource L.Home.OpenArchive}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -109,8 +107,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE945;" FontSize="19" Foreground="{DynamicResource Warning}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Blazing fast" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Multi-threaded 7-Zip compression that uses every CPU core, with live speed, ETA and instant cancel."
+                            <TextBlock Text="{DynamicResource L.Home.Feature1.Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Home.Feature1.Desc}"
                                        FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="18" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -128,8 +126,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE8F1;" FontSize="19" Foreground="{DynamicResource Accent}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="40+ formats" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Create 7Z, ZIP, TAR.GZ and more. Open RAR, ISO, WIM, DMG, APK, MSI and dozens of other formats."
+                            <TextBlock Text="{DynamicResource L.Home.Feature2.Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Home.Feature2.Desc}"
                                        FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="18" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -147,8 +145,8 @@
                             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="18" Foreground="{DynamicResource Success}"/>
                         </Border>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Private by design" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="AES-256 encryption with optional file-name protection, zero telemetry and fully open-source code."
+                            <TextBlock Text="{DynamicResource L.Home.Feature3.Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{DynamicResource L.Home.Feature3.Desc}"
                                        FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="18" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -160,8 +158,8 @@
                 <Grid.RenderTransform>
                     <TranslateTransform x:Name="RecentHeaderShift" Y="0"/>
                 </Grid.RenderTransform>
-                <TextBlock Text="Recent archives" FontSize="16.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                <Button Style="{StaticResource LinkButton}" Content="Browse all formats" Command="{Binding NavigateFormatsCommand}" HorizontalAlignment="Right"/>
+                <TextBlock Text="{DynamicResource L.Home.RecentArchives}" FontSize="16.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource LinkButton}" Content="{DynamicResource L.Home.BrowseFormats}" Command="{Binding NavigateFormatsCommand}" HorizontalAlignment="Right"/>
             </Grid>
 
             <Grid x:Name="RecentSection">
@@ -177,7 +175,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Button Style="{StaticResource CardButton}" Margin="0,0,14,14" Padding="14,13"
-                                    AutomationProperties.Name="{Binding Name, StringFormat=Open recent archive {0}}"
+                                    AutomationProperties.Name="{Binding OpenAutomationName}"
                                     Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                                 <Grid>
@@ -193,7 +191,7 @@
                                         <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="28" Height="28" VerticalAlignment="Top" Margin="4,-4,-4,0"
-                                            ToolTip="Remove from recent list" AutomationProperties.Name="Remove from recent list"
+                                            ToolTip="{DynamicResource L.Home.RemoveRecent}" AutomationProperties.Name="{DynamicResource L.Home.RemoveRecent}"
                                             Command="{Binding DataContext.RemoveRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}">
                                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="10"/>
@@ -208,7 +206,7 @@
                         BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" Background="{DynamicResource DropZoneBg}" Padding="22,24">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B8;" FontSize="22" Foreground="{DynamicResource TextMuted}" Margin="0,0,12,0"/>
-                        <TextBlock Text="Nothing here yet — open or create an archive and it will show up in this list."
+                        <TextBlock Text="{DynamicResource L.Home.EmptyRecent}"
                                    Foreground="{DynamicResource TextSecondary}" FontSize="13" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>

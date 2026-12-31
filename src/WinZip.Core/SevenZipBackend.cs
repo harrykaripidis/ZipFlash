@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
@@ -27,8 +28,14 @@ internal sealed class SevenZipBackend
     private readonly string? _explicitPath;
     private string? _resolvedPath;
 
+    // 7-Zip emits both " 11% 18 + file" (with item count) and "  6% + file" / " 21% - file" / " 31% T file" (without it).
     private static readonly Regex ProgressRegex =
-        new(@"^\s*(\d{1,3})%(?:\s+(\d+)\s+([+\-U=])\s*(.*))?\s*$", RegexOptions.Compiled);
+        new(@"^\s*(\d{1,3})%(?:\s+(?:(\d+)\s+)?([+\-U=T])\s*(.*?))?\s*$", RegexOptions.Compiled);
+
+    // When 7-Zip reads a tar from stdin it doesn't know the total size, so progress lines look like
+    // " 40M 163 - folder\file.txt" or " 40M - folder\file.txt" instead of " 40% 117 - folder\file.txt".
+    private static readonly Regex SizeProgressRegex =
+        new(@"^\s*(?:\d+(?:\.\d+)?\s?[BKMGTPEZY]?)\s+(?:\d+\s+)?[+\-U=T]\s*(.*?)\s*$", RegexOptions.Compiled);
 
     private static readonly string[] IgnorableLines =
     [
@@ -425,12 +432,29 @@ internal sealed class SevenZipBackend
         };
     }
 
+    /// <summary>Registers a 7z child process with the ambient pause controller and unregisters it when disposed.</summary>
+    private sealed class PauseRegistration : IDisposable
+    {
+        private readonly OperationController? _controller;
+        private readonly Process _process;
+
+        public PauseRegistration(OperationController? controller, Process process)
+        {
+            _controller = controller;
+            _process = process;
+            controller?.RegisterProcess(process);
+        }
+
+        public void Dispose() => _controller?.UnregisterProcess(_process);
+    }
+
     private async Task<EngineRunResult> RunAsync(
         IReadOnlyList<string> args, string? workingDirectory, long displayTotalBytes,
         Action<OperationProgress>? onProgress, double progressBase, double progressWeight, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var exe = ExePath;
+        var controller = OperationPause.Current;
 
         var psi = new ProcessStartInfo
         {
@@ -448,11 +472,8 @@ internal sealed class SevenZipBackend
 
         var result = new EngineRunResult();
         var stdout = new StringBuilder();
-        var basePct = progressBase * 100.0;
-        var weightPct = progressWeight * 100.0;
-        var maxPercent = 0.0;
-        string? lastItem = null;
-        var stopwatch = Stopwatch.StartNew();
+        var reporter = new ProgressReporter(onProgress, displayTotalBytes, controller);
+        var processor = new OutputProcessor(result, reporter, progressBase * 100.0, progressWeight * 100.0, parseSizeProgress: false);
 
         using var process = new Process { StartInfo = psi };
         try
@@ -468,42 +489,11 @@ internal sealed class SevenZipBackend
             throw new WinZipException("Could not start the archive engine (7z.exe): " + ex.Message, ex);
         }
 
+        // Register with the ambient pause controller right away; disposing unregisters on every exit path.
+        using var pauseRegistration = new PauseRegistration(controller, process);
+
         // Close stdin right away so 7-Zip never blocks waiting for a password prompt.
         try { process.StandardInput.Close(); } catch { /* ignore */ }
-
-        void HandleLine(string line)
-        {
-            var trimmedEnd = line.TrimEnd();
-            if (trimmedEnd.Length == 0) return;
-
-            if (trimmedEnd.Contains("Enter password", StringComparison.OrdinalIgnoreCase))
-            {
-                result.PasswordPrompted = true;
-                result.Lines.Add(trimmedEnd.Trim());
-                return;
-            }
-
-            var match = ProgressRegex.Match(trimmedEnd);
-            if (match.Success)
-            {
-                if (!double.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var local))
-                    return;
-                local = Math.Clamp(local, 0, 100);
-
-                var item = match.Groups[4].Success ? match.Groups[4].Value.Trim() : string.Empty;
-                if (item.Length > 0) lastItem = item.Replace('\\', '/');
-
-                var globalPct = Math.Clamp(basePct + (local / 100.0) * weightPct, 0, 100);
-                if (globalPct < maxPercent) globalPct = maxPercent;
-                maxPercent = globalPct;
-
-                Report(onProgress, globalPct, lastItem, displayTotalBytes, stopwatch.Elapsed);
-                return;
-            }
-
-            var text = trimmedEnd.Trim();
-            if (text.Length > 0 && !IgnorableLines.Contains(text)) result.Lines.Add(text);
-        }
 
         var stdoutTask = Task.Run(async () =>
         {
@@ -514,7 +504,7 @@ internal sealed class SevenZipBackend
                     var line = await process.StandardOutput.ReadLineAsync(CancellationToken.None).ConfigureAwait(false);
                     if (line is null) break;
                     stdout.AppendLine(line);
-                    HandleLine(line);
+                    processor.HandleLine(line);
                 }
             }
             catch (ObjectDisposedException) { }
@@ -572,15 +562,557 @@ internal sealed class SevenZipBackend
         }
 
         // 7-Zip sometimes exits successfully without ever printing 100% (very fast operations).
-        if (result.ExitCode is 0 or 1 && onProgress is not null && maxPercent < 100)
+        if (result.ExitCode is 0 or 1)
         {
-            Report(onProgress, 100, lastItem, displayTotalBytes, stopwatch.Elapsed);
+            reporter.Complete();
         }
 
         return result;
     }
 
-    private static void Report(Action<OperationProgress>? onProgress, double percent, string? currentItem, long totalBytes, TimeSpan elapsed)
+    // ------------------------------------------------------- compound tarball streaming
+
+    private sealed class PipedRunResult
+    {
+        public EngineRunResult Inner { get; } = new();
+        public EngineRunResult Outer { get; } = new();
+        public bool PayloadInvalid { get; set; }
+    }
+
+    /// <summary>
+    /// Lists a compressed tarball in one pass: the outer codec is decompressed to stdout (<c>x -so</c>) and piped
+    /// straight into <c>l -si -ttar -slt</c>, so the inner tar never touches the disk.
+    /// </summary>
+    public async Task<ArchiveListing> ListCompoundAsync(string archivePath, CancellationToken ct)
+    {
+        var outerArgs = new List<string> { "x", "-so", "-y", "-sccUTF-8", archivePath };
+        var innerArgs = new List<string> { "l", "-si", "-ttar", "-slt", "-sccUTF-8" };
+        var reporter = new ProgressReporter(null, 0, OperationPause.Current);
+        var piped = await RunPipedAsync(outerArgs, innerArgs, reporter, 0, 1, SafeFileLength(archivePath), ct).ConfigureAwait(false);
+
+        if (piped.Inner.Canceled || piped.Outer.Canceled || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+        if (piped.PayloadInvalid) throw InvalidArchive();
+        if (piped.Outer.ExitCode is not (0 or 1) || piped.Inner.ExitCode is not (0 or 1))
+            throw CreatePipedFailure(piped, "Could not open the archive.");
+
+        var listing = ParseListing(piped.Inner.StdOut, archivePath);
+        if (listing.HeadersSize == 0 && listing.Entries.Count > 0)
+            listing.HeadersSize = 512L * listing.Entries.Count + 1024; // tar header blocks + end-of-archive marker
+        return listing;
+    }
+
+    /// <summary>
+    /// Extracts a compressed tarball in one pass by streaming the outer codec's output directly into the tar
+    /// extractor's stdin. Honors overwrite modes, selected entries and password-less compound semantics.
+    /// </summary>
+    public async Task<OperationResult> ExtractCompoundAsync(
+        string archivePath, string destinationDirectory, ExtractionOptions options,
+        double progressBase, double progressWeight,
+        Action<OperationProgress>? onProgress, CancellationToken ct)
+    {
+        Directory.CreateDirectory(destinationDirectory);
+        if (options.Entries is { Count: 0 }) return new OperationResult { Success = true };
+
+        var innerArgs = new List<string>
+        {
+            "x", "-si", "-ttar", "-bsp1", "-y", "-sccUTF-8",
+            options.Overwrite switch
+            {
+                OverwriteMode.Skip => "-aos",
+                OverwriteMode.AutoRename => "-aou",
+                _ => "-aoa",
+            },
+            "-o" + destinationDirectory,
+        };
+        if (options.Entries is { Count: > 0 })
+        {
+            innerArgs.Add("-spd");
+            innerArgs.Add("--");
+            innerArgs.AddRange(options.Entries);
+        }
+        var outerArgs = new List<string> { "x", "-so", "-y", "-sccUTF-8", archivePath };
+
+        var reporter = new ProgressReporter(onProgress, options.TotalBytes ?? 0, OperationPause.Current);
+        var piped = await RunPipedAsync(outerArgs, innerArgs, reporter, progressBase, progressWeight, SafeFileLength(archivePath), ct).ConfigureAwait(false);
+        return InterpretPipedRun(piped, "Extraction failed.", reporter, ct);
+    }
+
+    /// <summary>Tests a compressed tarball in one pass (outer CRC + inner tar headers/CRC are validated together).</summary>
+    public async Task<OperationResult> TestCompoundAsync(
+        string archivePath, long totalBytes, double progressBase, double progressWeight,
+        Action<OperationProgress>? onProgress, CancellationToken ct)
+    {
+        var outerArgs = new List<string> { "x", "-so", "-y", "-sccUTF-8", archivePath };
+        var innerArgs = new List<string> { "t", "-si", "-ttar", "-bsp1", "-y", "-sccUTF-8" };
+        var reporter = new ProgressReporter(onProgress, totalBytes, OperationPause.Current);
+        var piped = await RunPipedAsync(outerArgs, innerArgs, reporter, progressBase, progressWeight, SafeFileLength(archivePath), ct).ConfigureAwait(false);
+        return InterpretPipedRun(piped, "The archive is damaged.", reporter, ct);
+    }
+
+    private static WinZipException InvalidArchive() => new("This file isn't a valid archive, or it is damaged.");
+
+    private static Exception CreatePipedFailure(PipedRunResult piped, string defaultError)
+    {
+        var combined = new EngineRunResult
+        {
+            PasswordPrompted = piped.Inner.PasswordPrompted || piped.Outer.PasswordPrompted,
+            StdOut = piped.Inner.StdOut,
+        };
+        var errors = new StringBuilder();
+        if (!string.IsNullOrWhiteSpace(piped.Outer.StdErr)) errors.Append(piped.Outer.StdErr.TrimEnd());
+        if (!string.IsNullOrWhiteSpace(piped.Inner.StdErr))
+        {
+            if (errors.Length > 0) errors.Append('\n');
+            errors.Append(piped.Inner.StdErr.TrimEnd());
+        }
+        combined.StdErr = errors.ToString();
+        foreach (var line in piped.Outer.Lines)
+            if (!combined.Lines.Contains(line)) combined.Lines.Add(line);
+        foreach (var line in piped.Inner.Lines)
+            if (!combined.Lines.Contains(line)) combined.Lines.Add(line);
+        return CreateFailure(combined, defaultError);
+    }
+
+    private OperationResult InterpretPipedRun(PipedRunResult piped, string defaultError, ProgressReporter reporter, CancellationToken ct)
+    {
+        if (piped.Inner.Canceled || piped.Outer.Canceled || ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+        if (piped.PayloadInvalid) throw InvalidArchive();
+        if (piped.Outer.ExitCode is not (0 or 1) || piped.Inner.ExitCode is not (0 or 1))
+            throw CreatePipedFailure(piped, defaultError);
+
+        var warnings = ExtractWarningLines(piped.Inner);
+        var hasWarnings = piped.Inner.ExitCode == 1 || warnings.Count > 0;
+        reporter.Complete();
+        return new OperationResult
+        {
+            Success = true,
+            HasWarnings = hasWarnings,
+            Warnings = warnings,
+            Message = hasWarnings && warnings.Count > 0 ? string.Join(" ", warnings.Take(3)) : null,
+        };
+    }
+
+    private async Task<PipedRunResult> RunPipedAsync(
+        IReadOnlyList<string> outerArgs, IReadOnlyList<string> innerArgs,
+        ProgressReporter reporter, double progressBase, double progressWeight,
+        long outerArchiveLength, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var exe = ExePath;
+        var controller = OperationPause.Current;
+
+        var innerPsi = new ProcessStartInfo
+        {
+            FileName = exe,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var a in innerArgs) innerPsi.ArgumentList.Add(a);
+
+        var outerPsi = new ProcessStartInfo
+        {
+            FileName = exe,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            // Outer stdout carries the raw tar stream: never read it as text.
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var a in outerArgs) outerPsi.ArgumentList.Add(a);
+
+        var piped = new PipedRunResult();
+        using var inner = new Process { StartInfo = innerPsi };
+        using var outer = new Process { StartInfo = outerPsi };
+
+        try
+        {
+            if (!inner.Start()) throw new WinZipException("Could not start the archive engine (7z.exe).");
+        }
+        catch (WinZipException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            throw new WinZipException("Could not start the archive engine (7z.exe): " + ex.Message, ex);
+        }
+
+        // Both processes are registered with the ambient pause controller; disposal unregisters them on every exit path.
+        using var innerPauseRegistration = new PauseRegistration(controller, inner);
+
+        try
+        {
+            if (!outer.Start())
+            {
+                try { if (!inner.HasExited) inner.Kill(entireProcessTree: true); } catch { /* ignore */ }
+                throw new WinZipException("Could not start the archive engine (7z.exe).");
+            }
+        }
+        catch (WinZipException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            try { if (!inner.HasExited) inner.Kill(entireProcessTree: true); } catch { /* ignore */ }
+            throw new WinZipException("Could not start the archive engine (7z.exe): " + ex.Message, ex);
+        }
+
+        using var outerPauseRegistration = new PauseRegistration(controller, outer);
+
+        // The outer process never reads stdin; close it so 7-Zip can't block on a password prompt.
+        try { outer.StandardInput.Close(); } catch { /* ignore */ }
+
+        var innerStdout = new StringBuilder();
+        var basePct = progressBase * 100.0;
+        var weightPct = progressWeight * 100.0;
+        var pumpMaxPct = Math.Min(99.0, basePct + weightPct * 0.99);
+        var processor = new OutputProcessor(piped.Inner, reporter, basePct, weightPct, parseSizeProgress: true);
+
+        var pumpTask = Task.Run(async () =>
+        {
+            var buffer = ArrayPool<byte>.Shared.Rent(128 * 1024);
+            long pumped = 0;
+            long lastReport = 0;
+            var reportInterval = Stopwatch.Frequency / 20; // report at most every 50 ms
+
+            void ReportPump()
+            {
+                if (!reporter.HasCallback || outerArchiveLength <= 0) return;
+                var now = Stopwatch.GetTimestamp();
+                if (lastReport != 0 && now - lastReport < reportInterval) return;
+                lastReport = now;
+                var fraction = Math.Min(1.0, (double)pumped / outerArchiveLength);
+                reporter.Report(Math.Min(pumpMaxPct, basePct + fraction * weightPct));
+            }
+
+            try
+            {
+                var source = outer.StandardOutput.BaseStream;
+                var destination = inner.StandardInput.BaseStream;
+
+                // Peek the first tar block: 7-Zip's "-si -ttar" reader treats any input as an archive
+                // (even garbage), so validate the header here to keep file-backed error semantics.
+                var header = new byte[512];
+                var headerLength = 0;
+                while (headerLength < header.Length)
+                {
+                    var n = await source.ReadAsync(header.AsMemory(headerLength, header.Length - headerLength), CancellationToken.None).ConfigureAwait(false);
+                    if (n <= 0) break;
+                    headerLength += n;
+                }
+                if (headerLength < header.Length || !IsValidTarHeader(header))
+                {
+                    piped.PayloadInvalid = true;
+                    return;
+                }
+                await destination.WriteAsync(header.AsMemory(0, headerLength), CancellationToken.None).ConfigureAwait(false);
+                pumped += headerLength;
+                ReportPump();
+
+                while (true)
+                {
+                    var read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), CancellationToken.None).ConfigureAwait(false);
+                    if (read <= 0) break;
+                    await destination.WriteAsync(buffer.AsMemory(0, read), CancellationToken.None).ConfigureAwait(false);
+                    pumped += read;
+                    ReportPump();
+                }
+            }
+            catch (IOException) { }
+            catch (ObjectDisposedException) { }
+            catch (OperationCanceledException) { }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+                // Closing the pipes unblocks the peer: a broken pipe makes 7-Zip exit promptly.
+                try { outer.StandardOutput.Close(); } catch { /* ignore */ }
+                try { inner.StandardInput.Close(); } catch { /* ignore */ }
+            }
+        });
+
+        var innerOutTask = Task.Run(async () =>
+        {
+            try
+            {
+                while (true)
+                {
+                    var line = await inner.StandardOutput.ReadLineAsync(CancellationToken.None).ConfigureAwait(false);
+                    if (line is null) break;
+                    innerStdout.AppendLine(line);
+                    processor.HandleLine(line);
+                }
+            }
+            catch (ObjectDisposedException) { }
+            catch (IOException) { }
+        });
+
+        var innerErrTask = Task.Run(async () =>
+        {
+            try
+            {
+                piped.Inner.StdErr = await inner.StandardError.ReadToEndAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException) { }
+            catch (IOException) { }
+        });
+
+        var outerErrTask = Task.Run(async () =>
+        {
+            try
+            {
+                piped.Outer.StdErr = await outer.StandardError.ReadToEndAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException) { }
+            catch (IOException) { }
+        });
+
+        using var registration = ct.Register(() =>
+        {
+            try { if (!inner.HasExited) inner.Kill(entireProcessTree: true); } catch { /* ignore */ }
+            try { if (!outer.HasExited) outer.Kill(entireProcessTree: true); } catch { /* ignore */ }
+        });
+
+        await Task.WhenAll(pumpTask, innerOutTask, innerErrTask, outerErrTask).ConfigureAwait(false);
+
+        try { await inner.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false); } catch (InvalidOperationException) { }
+        try { await outer.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false); } catch (InvalidOperationException) { }
+
+        piped.Inner.StdOut = innerStdout.ToString();
+
+        if (ct.IsCancellationRequested)
+        {
+            piped.Inner.Canceled = true;
+            piped.Outer.Canceled = true;
+            return piped;
+        }
+
+        try { piped.Inner.ExitCode = inner.ExitCode; } catch { piped.Inner.ExitCode = -1; }
+        try { piped.Outer.ExitCode = outer.ExitCode; } catch { piped.Outer.ExitCode = -1; }
+
+        if (!string.IsNullOrWhiteSpace(piped.Inner.StdErr))
+        {
+            foreach (var raw in piped.Inner.StdErr.Split('\n'))
+            {
+                var t = raw.Trim();
+                if (t.Length > 0 && !piped.Inner.Lines.Contains(t)) piped.Inner.Lines.Add(t);
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(piped.Outer.StdErr))
+        {
+            foreach (var raw in piped.Outer.StdErr.Split('\n'))
+            {
+                var t = raw.Trim();
+                if (t.Length == 0) continue;
+                if (t.Contains("Enter password", StringComparison.OrdinalIgnoreCase))
+                {
+                    piped.Outer.PasswordPrompted = true;
+                    piped.Outer.Lines.Add(t);
+                }
+                else if (!piped.Outer.Lines.Contains(t))
+                {
+                    piped.Outer.Lines.Add(t);
+                }
+            }
+        }
+
+        return piped;
+    }
+
+    /// <summary>Validates a 512-byte tar header checksum (or an all-zero end-of-archive block).</summary>
+    internal static bool IsValidTarHeader(ReadOnlySpan<byte> header)
+    {
+        if (header.Length < 512) return false;
+
+        var anyNonZero = false;
+        for (var i = 0; i < 512; i++)
+        {
+            if (header[i] != 0) { anyNonZero = true; break; }
+        }
+        if (!anyNonZero) return true; // empty tar archive
+
+        long stored = 0;
+        var field = header.Slice(148, 8);
+        if ((field[0] & 0x80) != 0)
+        {
+            // GNU base-256 extension
+            stored = field[0] & 0x7F;
+            for (var i = 1; i < 8; i++) stored = (stored << 8) | field[i];
+        }
+        else
+        {
+            var i = 0;
+            while (i < 8 && (field[i] == ' ' || field[i] == 0)) i++;
+            var hasDigit = false;
+            for (; i < 8; i++)
+            {
+                var c = field[i];
+                if (c == 0 || c == ' ') break;
+                if (c < '0' || c > '7') return false;
+                stored = (stored << 3) + (c - '0');
+                hasDigit = true;
+            }
+            if (!hasDigit) return false;
+        }
+
+        long unsignedSum = 0;
+        long signedSum = 0;
+        for (var i = 0; i < 512; i++)
+        {
+            var b = i >= 148 && i < 156 ? (byte)' ' : header[i];
+            unsignedSum += b;
+            signedSum += (sbyte)b;
+        }
+        return stored == unsignedSum || stored == signedSum;
+    }
+
+    /// <summary>
+    /// Parses a 7-Zip -bsp1 progress line. Accepts lines with or without the numeric item-count column
+    /// (" 11% 18 + x.bin", "  6% + file.txt", " 21% - dir/file.bin") as well as bare percentage lines ("  0%").
+    /// </summary>
+    internal static bool TryParseProgressLine(string line, out double percent, out string item)
+    {
+        percent = 0;
+        item = string.Empty;
+        var match = ProgressRegex.Match(line.TrimEnd());
+        if (!match.Success) return false;
+        if (!double.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var local)) return false;
+        percent = Math.Clamp(local, 0, 100);
+        item = match.Groups[4].Success ? match.Groups[4].Value.Trim() : string.Empty;
+        return true;
+    }
+
+    private sealed class ProgressReporter
+    {
+        private readonly Action<OperationProgress>? _onProgress;
+        private readonly long _totalBytes;
+        private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
+        private readonly OperationController? _controller;
+        private readonly TimeSpan _pauseBase;
+        private readonly object _gate = new();
+        private double _maxPercent;
+        private string? _currentItem;
+
+        public ProgressReporter(Action<OperationProgress>? onProgress, long totalBytes, OperationController? controller = null)
+        {
+            _onProgress = onProgress;
+            _totalBytes = totalBytes;
+            _controller = controller;
+            _pauseBase = controller?.PausedDuration ?? TimeSpan.Zero;
+        }
+
+        public bool HasCallback => _onProgress is not null;
+
+        /// <summary>Elapsed time with paused intervals excluded, so speed and ETA don't decay while paused.</summary>
+        private TimeSpan Elapsed
+        {
+            get
+            {
+                var elapsed = _stopwatch.Elapsed;
+                if (_controller is not null)
+                {
+                    var paused = _controller.PausedDuration - _pauseBase;
+                    if (paused > TimeSpan.Zero)
+                    {
+                        elapsed -= paused;
+                        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+                    }
+                }
+                return elapsed;
+            }
+        }
+
+        public void SetItem(string item)
+        {
+            if (string.IsNullOrEmpty(item)) return;
+            var normalized = item.Replace('\\', '/');
+            lock (_gate) _currentItem = normalized;
+        }
+
+        public void Report(double percent)
+        {
+            if (_onProgress is null) return;
+            lock (_gate)
+            {
+                var global = Math.Clamp(percent, 0, 100);
+                if (global < _maxPercent) global = _maxPercent;
+                _maxPercent = global;
+                ReportCore(_onProgress, global, _currentItem, _totalBytes, Elapsed);
+            }
+        }
+
+        public void Complete()
+        {
+            if (_onProgress is null) return;
+            lock (_gate)
+            {
+                if (_maxPercent >= 100) return;
+                _maxPercent = 100;
+                ReportCore(_onProgress, 100, _currentItem, _totalBytes, Elapsed);
+            }
+        }
+    }
+
+    private sealed class OutputProcessor
+    {
+        private readonly EngineRunResult _result;
+        private readonly ProgressReporter _reporter;
+        private readonly double _basePct;
+        private readonly double _weightPct;
+        private readonly bool _parseSizeProgress;
+
+        public OutputProcessor(EngineRunResult result, ProgressReporter reporter, double basePct, double weightPct, bool parseSizeProgress)
+        {
+            _result = result;
+            _reporter = reporter;
+            _basePct = basePct;
+            _weightPct = weightPct;
+            _parseSizeProgress = parseSizeProgress;
+        }
+
+        public void HandleLine(string line)
+        {
+            var trimmedEnd = line.TrimEnd();
+            if (trimmedEnd.Length == 0) return;
+
+            if (trimmedEnd.Contains("Enter password", StringComparison.OrdinalIgnoreCase))
+            {
+                _result.PasswordPrompted = true;
+                _result.Lines.Add(trimmedEnd.Trim());
+                return;
+            }
+
+            if (TryParseProgressLine(trimmedEnd, out var local, out var progressItem))
+            {
+                if (progressItem.Length > 0) _reporter.SetItem(progressItem);
+                _reporter.Report(Math.Clamp(_basePct + (local / 100.0) * _weightPct, 0, 100));
+                return;
+            }
+
+            if (_parseSizeProgress)
+            {
+                var sizeMatch = SizeProgressRegex.Match(trimmedEnd);
+                if (sizeMatch.Success)
+                {
+                    var item = sizeMatch.Groups[1].Value.Trim();
+                    if (item.Length > 0) _reporter.SetItem(item);
+                    return;
+                }
+            }
+
+            var text = trimmedEnd.Trim();
+            if (text.Length > 0 && !IgnorableLines.Contains(text)) _result.Lines.Add(text);
+        }
+    }
+
+    internal static void ReportCore(Action<OperationProgress>? onProgress, double percent, string? currentItem, long totalBytes, TimeSpan elapsed)
     {
         if (onProgress is null) return;
         percent = Math.Clamp(percent, 0, 100);

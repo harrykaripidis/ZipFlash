@@ -3,13 +3,15 @@
     Builds the WinZip release artifacts locally: portable ZIP, Inno Setup installer, and SHA256SUMS.txt.
 
 .DESCRIPTION
-    Runs the Core tests (unless -SkipTests), publishes the WPF app as a self-contained single-file
-    win-x64 build into dist\portable, assembles the portable package in
-    dist\WinZip-<Version>-win-x64-portable (with portable.flag and the documentation files), zips it,
-    compiles installer\winzip.iss with Inno Setup 6, and writes dist\SHA256SUMS.txt.
+    Runs the Core tests (unless -SkipTests), builds the Windows 11 shell extension and its sparse
+    package (shell\build-shell.ps1 -> dist\shell\integration, copied to dist\portable\integration),
+    publishes the WPF app as a self-contained single-file win-x64 build into dist\portable, assembles
+    the portable package in dist\WinZip-<Version>-win-x64-portable (with portable.flag, integration\
+    and the documentation files), zips it, compiles installer\winzip.iss with Inno Setup 6, and writes
+    dist\SHA256SUMS.txt.
 
 .PARAMETER Version
-    Release version, for example 1.0.0. A leading "v" is stripped.
+    Release version, for example 1.1.0. A leading "v" is stripped.
 
 .PARAMETER SkipTests
     Skip running the WinZip.Core test suite.
@@ -26,7 +28,7 @@
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
     [switch]$SkipTests,
     [string]$InnoSetup = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
 )
@@ -46,6 +48,12 @@ $publishDir   = Join-Path $distDir "portable"
 $appProject   = Join-Path $repoRoot "src\WinZip.App\WinZip.App.csproj"
 $testsProject = Join-Path $repoRoot "tests\WinZip.Core.Tests\WinZip.Core.Tests.csproj"
 $issScript    = Join-Path $repoRoot "installer\winzip.iss"
+$shellBuild   = Join-Path $repoRoot "shell\build-shell.ps1"
+$shellInteg   = Join-Path $distDir "shell\integration"
+$shellFiles   = @(
+    "WinZip.ShellExtension.dll", "AppxManifest.xml", "WinZip.ShellExtension.msix", "WinZip.ShellExtension.cer",
+    "Assets\StoreLogo.png", "Assets\Square150x150Logo.png", "Assets\Square44x44Logo.png"
+)
 
 $Version = $Version.Trim() -replace '^[vV]', ''
 if ($Version -notmatch '^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$') {
@@ -63,7 +71,7 @@ $checksums    = Join-Path $distDir "SHA256SUMS.txt"
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw "The .NET SDK ('dotnet') was not found on PATH."
 }
-foreach ($requiredPath in @($appProject, $testsProject, $issScript)) {
+foreach ($requiredPath in @($appProject, $testsProject, $issScript, $shellBuild)) {
     if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
         throw "Required file not found: $requiredPath"
     }
@@ -108,13 +116,25 @@ try {
         Write-Host "`n==> Skipping tests (-SkipTests)" -ForegroundColor Yellow
     }
 
+    # --- 1b. Windows 11 shell extension (DLL + sparse MSIX package) ----------
+    Write-Step "Building the Windows 11 shell extension (shell\build-shell.ps1 -Version $Version)"
+    & $shellBuild -Version $Version
+    if ($LASTEXITCODE -ne 0) { throw "shell\build-shell.ps1 failed with exit code $LASTEXITCODE." }
+    foreach ($name in $shellFiles) {
+        $path = Join-Path $shellInteg $name
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            throw "Shell extension output is missing $name (expected at $path)."
+        }
+    }
+
     # --- 2. Publish ----------------------------------------------------------
     Write-Step "Publishing WinZip $Version to dist\portable (win-x64, self-contained, single-file)"
     if (Test-Path -LiteralPath $publishDir) { Remove-Item -LiteralPath $publishDir -Recurse -Force }
     & dotnet publish $appProject -c Release -r win-x64 --self-contained true `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
-        -p:EnableCompressionInSingleFile=true `
+        -p:EnableCompressionInSingleFile=false `
+        -p:PublishReadyToRun=true `
         -p:DebugType=none `
         "-p:Version=$Version" `
         -o $publishDir
@@ -140,6 +160,22 @@ try {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
             throw "Publish output is missing $name (expected at $path). Check the Content items in src\WinZip.App\WinZip.App.csproj."
         }
+    }
+
+    # Windows 11 modern context menu: WinZip.exe + integration\ (shell extension DLL, sparse package,
+    # manifest, assets, public certificate). The signing key (dist\shell\*.pfx) is intentionally NOT copied.
+    Write-Step "Copying the shell extension into dist\portable\integration"
+    $portableIntegration = Join-Path $publishDir "integration"
+    if (Test-Path -LiteralPath $portableIntegration) { Remove-Item -LiteralPath $portableIntegration -Recurse -Force }
+    Copy-Item -LiteralPath $shellInteg -Destination $portableIntegration -Recurse -Force
+    foreach ($name in $shellFiles) {
+        $path = Join-Path $portableIntegration $name
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            throw "dist\portable\integration is missing $name (expected at $path)."
+        }
+    }
+    if (Get-ChildItem -LiteralPath $portableIntegration -Filter *.pfx -File -ErrorAction SilentlyContinue) {
+        throw "dist\portable\integration must not contain a signing key (*.pfx)."
     }
 
     # --- 3. Assemble portable folder -----------------------------------------

@@ -25,25 +25,25 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock x:Name="TitleText" Text="Extract archive" Style="{StaticResource PageTitle}" FontSize="19"/>
+                    <TextBlock x:Name="TitleText" Text="{DynamicResource L.Extract.TitleArchive}" Style="{StaticResource PageTitle}" FontSize="19"/>
                     <TextBlock x:Name="SubtitleText" Style="{StaticResource PageSubtitle}" FontSize="12.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCancelClick" ToolTip="Close" Margin="12,-6,-6,0" VerticalAlignment="Top"
-                        AutomationProperties.Name="Close dialog">
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" Click="OnCancelClick" ToolTip="{DynamicResource L.Common.Close}" Margin="12,-6,-6,0" VerticalAlignment="Top"
+                        AutomationProperties.Name="{DynamicResource L.Common.CloseDialog}">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE8BB;" FontSize="11"/>
                 </Button>
             </Grid>
 
             <!-- Form -->
             <StackPanel Grid.Row="1" Margin="0,20,0,0">
-                <TextBlock Text="DESTINATION FOLDER" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
+                <TextBlock Text="{DynamicResource L.Extract.DestinationLabel}" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="DestinationBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Destination folder"/>
-                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Browse…" Padding="14,10" Margin="8,0,0,0" Click="OnBrowseClick"/>
+                    <TextBox x:Name="DestinationBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="{DynamicResource L.Extract.DestinationAutomation}"/>
+                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{DynamicResource L.Extract.Browse}" Padding="14,10" Margin="8,0,0,0" Click="OnBrowseClick"/>
                 </Grid>
 
                 <Grid Margin="0,16,0,0">
@@ -53,13 +53,13 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="IF A FILE ALREADY EXISTS" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
+                        <TextBlock Text="{DynamicResource L.Extract.OverwriteLabel}" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
                         <ComboBox x:Name="OverwriteCombo" Style="{StaticResource ModernComboBox}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  AutomationProperties.Name="If a file already exists"/>
+                                  AutomationProperties.Name="{DynamicResource L.Extract.OverwriteAutomation}"/>
                     </StackPanel>
                     <StackPanel x:Name="PasswordPanel" Grid.Column="2">
-                        <TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
-                        <PasswordBox x:Name="PasswordInput" Style="{StaticResource ModernPasswordBox}" AutomationProperties.Name="Password"/>
+                        <TextBlock Text="{DynamicResource L.Common.PasswordLabel}" Style="{StaticResource SectionLabel}" Margin="2,0,0,7"/>
+                        <PasswordBox x:Name="PasswordInput" Style="{StaticResource ModernPasswordBox}" AutomationProperties.Name="{DynamicResource L.Common.PasswordAutomation}"/>
                     </StackPanel>
                 </Grid>
 
@@ -72,17 +72,17 @@
                     </StackPanel>
                 </Border>
 
-                <CheckBox x:Name="OpenAfterCheck" Style="{StaticResource SwitchCheckBox}" Content="Open the destination folder when extraction finishes" Margin="2,18,0,0"
-                          AutomationProperties.Name="Open destination folder when finished"/>
+                <CheckBox x:Name="OpenAfterCheck" Style="{StaticResource SwitchCheckBox}" Content="{DynamicResource L.Extract.OpenAfter}" Margin="2,18,0,0"
+                          AutomationProperties.Name="{DynamicResource L.Extract.OpenAfterAutomation}"/>
             </StackPanel>
 
             <!-- Actions -->
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" MinWidth="96" IsCancel="True" Margin="0,0,10,0"/>
-                <Button x:Name="ExtractButton" Style="{StaticResource PrimaryButton}" MinWidth="128" IsDefault="True" Click="OnExtractClick" AutomationProperties.Name="Extract">
+                <Button Content="{DynamicResource L.Common.Cancel}" Style="{StaticResource SecondaryButton}" MinWidth="96" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="ExtractButton" Style="{StaticResource PrimaryButton}" MinWidth="128" IsDefault="True" Click="OnExtractClick" AutomationProperties.Name="{DynamicResource L.Extract.Action}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="14" Margin="0,0,8,0"/>
-                        <TextBlock Text="Extract" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource L.Extract.Action}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </StackPanel>

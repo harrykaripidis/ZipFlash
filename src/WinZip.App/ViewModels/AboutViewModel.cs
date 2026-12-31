@@ -21,23 +21,21 @@ public sealed class AboutViewModel : ObservableObject
 
     public string Name => AppInfo.Name;
     public string Version => AppInfo.Version;
-    public string VersionLine => $"Version {AppInfo.Version}";
-    public string Tagline => AppInfo.Tagline;
-    public string Description =>
-        "WinZip is an open-source archive manager for Windows. It pairs a modern, distraction-free interface with the " +
-        "battle-tested 7-Zip engine so you can open, create and manage archives at full speed.";
+    public string VersionLine => Loc.F("L.About.VersionLine", AppInfo.Version);
+    public string Tagline => Loc.T("L.About.Tagline", AppInfo.Tagline);
+    public string Description => Loc.T("L.About.Description");
     public string RepoUrl => AppInfo.RepoUrl;
     public string EngineLine
     {
         get
         {
-            if (!_main.ArchiveService.IsBackendAvailable) return "7-Zip engine not found";
-            return $"Bundled engine: 7-Zip {_main.ArchiveService.BackendVersion} (x64)";
+            if (!_main.ArchiveService.IsBackendAvailable) return Loc.T("L.About.EngineNotFound");
+            return Loc.F("L.About.EngineLine", _main.ArchiveService.BackendVersion);
         }
     }
-    public string FormatsLine => $"{FormatRegistry.CreateFormats.Count} formats to create  •  {FormatRegistry.All.Count} formats supported in total";
-    public string LicenseLine => "WinZip source code is released under the MIT License. The bundled 7-Zip engine is LGPL-2.1+ with the unRAR restriction.";
-    public string Copyright => "© 2026 WinZip Contributors. Not affiliated with Corel Corporation.";
+    public string FormatsLine => Loc.F("L.About.FormatsLine", FormatRegistry.CreateFormats.Count, FormatRegistry.All.Count);
+    public string LicenseLine => Loc.T("L.About.LicenseLine");
+    public string Copyright => Loc.T("L.About.Copyright");
 
     public ICommand OpenRepositoryCommand { get; }
     public ICommand OpenReleasesCommand { get; }

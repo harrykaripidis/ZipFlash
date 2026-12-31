@@ -7,9 +7,12 @@ namespace WinZip.App.Services;
 
 /// <summary>
 /// Registers WinZip with Windows Explorer and Default apps (per-user, HKCU, no admin required):
-/// right-click verbs for archive files ("Open with WinZip", "Extract with WinZip…", "Extract here with WinZip"),
+/// classic right-click verbs for archive files ("Open with WinZip", "Extract with WinZip…", "Extract here with WinZip"),
 /// "Compress with WinZip…" for any file/folder, the WinZip.Archive ProgID for "Open with", and the
 /// RegisteredApplications/Capabilities entries that make WinZip selectable in Settings → Default apps.
+/// It also records the install location (HKCU\Software\WinZip\InstallPath and an App Paths entry) so the
+/// Windows 11 modern context menu can find WinZip.exe, and asks <see cref="Win11MenuIntegration"/> to
+/// register (or unregister) the "WinZip" top-level cascade package on a best-effort basis.
 /// </summary>
 public static class ShellIntegration
 {
@@ -18,6 +21,9 @@ public static class ShellIntegration
     public const string RegisteredAppName = "WinZip";
     public const string CapabilitiesKey = @"Software\WinZip\Capabilities";
     public const string SettingsKey = @"Software\WinZip";
+    public const string InstallPathValueName = "InstallPath";
+
+    private const string AppPathsKey = @"Software\Microsoft\Windows\CurrentVersion\App Paths\WinZip.exe";
 
     private const string ClassesRoot = @"Software\Classes";
     private const string VerbOpen = "WinZip.Open";
@@ -67,7 +73,13 @@ public static class ShellIntegration
             exePath = Path.GetFullPath(exePath);
             using var command = Registry.CurrentUser.OpenSubKey($@"{ClassesRoot}\{ProgId}\shell\open\command");
             var value = command?.GetValue(null) as string;
-            return string.Equals(value, $"\"{exePath}\" \"%1\"", StringComparison.OrdinalIgnoreCase);
+            if (!string.Equals(value, $"\"{exePath}\" \"%1\"", StringComparison.OrdinalIgnoreCase)) return false;
+
+            // Require the install location marker too, so registrations written by older builds (or by a
+            // different copy of WinZip.exe) are refreshed, which also re-registers the Windows 11 menu package.
+            using var settings = Registry.CurrentUser.OpenSubKey(SettingsKey);
+            var installPath = settings?.GetValue(InstallPathValueName) as string;
+            return string.Equals(installPath, exePath, StringComparison.OrdinalIgnoreCase);
         }
         catch
         {
@@ -152,9 +164,22 @@ public static class ShellIntegration
         using (var marker = currentUser.CreateSubKey(SettingsKey, writable: true))
         {
             marker.SetValue("IntegrationPath", exePath, RegistryValueKind.String);
+            // Install location read by WinZip.ShellExtension.dll (full path to WinZip.exe; the DLL also
+            // accepts a directory and appends \WinZip.exe).
+            marker.SetValue(InstallPathValueName, exePath, RegistryValueKind.String);
             marker.SetValue("IntegrationExtensions", ArchiveExtensions.ToArray(), RegistryValueKind.MultiString);
             marker.SetValue("IntegrationVersion", 1, RegistryValueKind.DWord);
         }
+
+        // ---- App Paths entry (fallback lookup for the shell extension, also used by "Run") ---
+        using (var appPaths = currentUser.CreateSubKey(AppPathsKey, writable: true))
+        {
+            appPaths.SetValue(null, quotedExe, RegistryValueKind.String);
+            appPaths.SetValue("Path", Path.GetDirectoryName(exePath) ?? string.Empty, RegistryValueKind.String);
+        }
+
+        // ---- Windows 11 modern context menu (sparse package; best effort, never throws) --------
+        Win11MenuIntegration.Register(Path.GetDirectoryName(exePath) ?? AppContext.BaseDirectory);
     }
 
     /// <summary>Removes every Explorer/Default-apps registration WinZip created for the current user.</summary>
@@ -203,13 +228,21 @@ public static class ShellIntegration
         using (var registered = currentUser.OpenSubKey(@"Software\RegisteredApplications", writable: true))
             registered?.DeleteValue(RegisteredAppName, throwOnMissingValue: false);
 
+        // App Paths entry written by Install.
+        try { currentUser.DeleteSubKeyTree(AppPathsKey, throwOnMissingSubKey: false); }
+        catch { /* best effort cleanup */ }
+
         using (var winzip = currentUser.OpenSubKey(SettingsKey, writable: true))
         {
             winzip?.DeleteSubKeyTree("Capabilities", throwOnMissingSubKey: false);
             winzip?.DeleteValue("IntegrationPath", throwOnMissingValue: false);
+            winzip?.DeleteValue(InstallPathValueName, throwOnMissingValue: false);
             winzip?.DeleteValue("IntegrationExtensions", throwOnMissingValue: false);
             winzip?.DeleteValue("IntegrationVersion", throwOnMissingValue: false);
         }
+
+        // Remove the Windows 11 modern context menu package registration (best effort, never throws).
+        Win11MenuIntegration.Unregister();
     }
 
     /// <summary>Opens Windows Settings → Default apps, focused on WinZip when the OS supports it.</summary>

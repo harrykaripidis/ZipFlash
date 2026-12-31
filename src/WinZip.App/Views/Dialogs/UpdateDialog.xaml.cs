@@ -26,7 +26,6 @@ public partial class UpdateDialog : Window
 
     private readonly UpdateInfo _update;
     private readonly UpdateService _service;
-    private readonly bool _isPortable;
     private readonly string _availableSubtitle;
     private readonly string _versionLine;
     private readonly UpdateAsset? _asset;
@@ -40,7 +39,10 @@ public partial class UpdateDialog : Window
     /// <summary>Creates the dialog for an available update.</summary>
     /// <param name="update">Release information returned by <see cref="UpdateService.CheckForUpdateAsync"/>.</param>
     /// <param name="service">Service used to download the asset and prepare the installation.</param>
-    /// <param name="isPortable">True for a portable install (program folder updated in place), false for an installed copy.</param>
+    /// <param name="isPortable">
+    /// Kept for call-site compatibility. Automatic updates always download the normal Windows setup installer
+    /// (<c>WinZip-&lt;version&gt;-win-x64-setup.exe</c>); the portable zip is never downloaded by the updater.
+    /// </param>
     /// <param name="currentVersion">Currently running version, shown as "WinZip {current} → {new}".</param>
     public UpdateDialog(UpdateInfo update, UpdateService service, bool isPortable, string? currentVersion = null)
     {
@@ -49,15 +51,16 @@ public partial class UpdateDialog : Window
 
         _update = update;
         _service = service;
-        _isPortable = isPortable;
-        _asset = UpdateService.SelectAssetForInstall(update, isPortable);
+        _ = isPortable;
+        // Always use the normal installer — never the portable archive.
+        _asset = update.InstallerAsset;
 
         InitializeComponent();
 
         var newVersion = UpdateService.FormatVersion(update.Version);
         if (string.IsNullOrWhiteSpace(currentVersion))
         {
-            _availableSubtitle = $"WinZip {newVersion} is available.";
+            _availableSubtitle = Loc.F("L.Update.SubtitleAvailable", newVersion);
             _versionLine = $"WinZip {newVersion}";
         }
         else
@@ -82,18 +85,13 @@ public partial class UpdateDialog : Window
 
     /// <summary>
     /// True when the user chose to install the update. The caller should shut WinZip down right away so the
-    /// installer or the portable update script can replace the program files.
+    /// setup installer can replace the program files.
     /// </summary>
     public bool InstallRequested { get; private set; }
 
     private bool IsInstallerSelected => _asset is not null && _update.InstallerAsset is not null
         && string.Equals(_asset.Name, _update.InstallerAsset.Name, StringComparison.OrdinalIgnoreCase);
 
-    private bool IsPortableSelected => _asset is not null && _update.PortableAsset is not null
-        && string.Equals(_asset.Name, _update.PortableAsset.Name, StringComparison.OrdinalIgnoreCase);
-
-    // A portable archive is only applied in place for portable installs; otherwise the installer is used.
-    private bool UsesPortableFlow => IsPortableSelected && _isPortable;
     private bool UsesInstallerFlow => IsInstallerSelected;
 
     // ------------------------------------------------------------------ state setup
@@ -106,13 +104,13 @@ public partial class UpdateDialog : Window
 
         if (_asset is null)
         {
-            AssetNameText.Text = "No download available";
-            AssetMetaText.Text = "This release doesn't include a file WinZip can install automatically.";
+            AssetNameText.Text = Loc.T("L.Update.NoDownloadTitle");
+            AssetMetaText.Text = Loc.T("L.Update.NoDownloadDetail");
         }
         else
         {
             AssetNameText.Text = _asset.Name;
-            var sizeText = _asset.Size > 0 ? Formatting.FormatBytes(_asset.Size) : "Size unknown";
+            var sizeText = _asset.Size > 0 ? Formatting.FormatBytes(_asset.Size) : Loc.T("L.Update.SizeUnknown");
             AssetMetaText.Text = $"{sizeText}  •  {GetModeNote()}";
         }
 
@@ -121,9 +119,8 @@ public partial class UpdateDialog : Window
 
     private string GetModeNote()
     {
-        if (UsesInstallerFlow) return "Installer — the setup wizard updates WinZip for you.";
-        if (UsesPortableFlow) return "Portable install — the app folder will be updated in place.";
-        return "Portable archive — this release doesn't include an installer for installed copies.";
+        if (UsesInstallerFlow) return Loc.T("L.Update.ModeInstaller");
+        return Loc.T("L.Update.ModeNoInstaller");
     }
 
     private void ShowState(DialogState state)
@@ -146,20 +143,20 @@ public partial class UpdateDialog : Window
         switch (state)
         {
             case DialogState.Available:
-                TitleText.Text = "Update available";
+                TitleText.Text = Loc.T("L.Update.TitleAvailable");
                 SubtitleText.Text = _availableSubtitle;
                 break;
             case DialogState.Downloading:
-                TitleText.Text = "Downloading update";
+                TitleText.Text = Loc.T("L.Update.TitleDownloading");
                 SubtitleText.Text = _versionLine;
                 break;
             case DialogState.Ready:
-                TitleText.Text = "Ready to install";
+                TitleText.Text = Loc.T("L.Update.TitleReady");
                 SubtitleText.Text = _versionLine;
                 UpdateReadyPanel();
                 break;
             case DialogState.Error:
-                TitleText.Text = "Update failed";
+                TitleText.Text = Loc.T("L.Update.TitleFailed");
                 SubtitleText.Text = _versionLine;
                 break;
         }
@@ -171,16 +168,14 @@ public partial class UpdateDialog : Window
     private void UpdateReadyPanel()
     {
         var hasChecksum = !string.IsNullOrWhiteSpace(_asset?.Sha256);
-        ReadyHeadingText.Text = hasChecksum ? "Update downloaded and verified" : "Update downloaded";
-        ChecksumNoteText.Text = hasChecksum
-            ? "SHA-256 checksum verified."
-            : "No SHA-256 checksum was published for this file.";
-        NextStepText.Text = UsesInstallerFlow
-            ? "WinZip will close and the setup wizard will finish the update."
-            : UsesPortableFlow
-                ? "WinZip will close, replace its program files in place and restart automatically."
-                : "This release doesn't include an installer for installed copies, so WinZip can't apply it automatically.";
-        InstallButton.IsEnabled = UsesInstallerFlow || UsesPortableFlow;
+        ReadyHeadingText.Text = Loc.T(hasChecksum ? "L.Update.ReadyVerified" : "L.Update.Ready");
+        ChecksumNoteText.Text = Loc.T(hasChecksum
+            ? "L.Update.ChecksumVerified"
+            : "L.Update.NoChecksum");
+        NextStepText.Text = Loc.T(UsesInstallerFlow
+            ? "L.Update.NextStepInstaller"
+            : "L.Update.NextStepNoInstaller");
+        InstallButton.IsEnabled = UsesInstallerFlow;
     }
 
     private void FocusPrimaryButton(DialogState state)
@@ -228,7 +223,7 @@ public partial class UpdateDialog : Window
         if (_state != DialogState.Available) return;
         if (_asset is null)
         {
-            ShowError("This release doesn't include a file WinZip can download automatically. Try again later or download it from GitHub.");
+            ShowError(Loc.T("L.Update.ErrorNoAsset"));
             return;
         }
 
@@ -245,7 +240,7 @@ public partial class UpdateDialog : Window
         _progressPercent = 0;
         ProgressFill.Width = 0;
         ProgressPercentText.Text = "0%";
-        DownloadingStatusText.Text = $"Downloading {asset.Name}…";
+        DownloadingStatusText.Text = Loc.F("L.Update.DownloadingStatus", asset.Name);
         DownloadSizeText.Text = asset.Size > 0 ? Formatting.FormatBytes(asset.Size) : string.Empty;
         CancelDownloadButton.IsEnabled = true;
         ShowState(DialogState.Downloading);
@@ -322,7 +317,7 @@ public partial class UpdateDialog : Window
         if (_state != DialogState.Ready) return;
         if (string.IsNullOrWhiteSpace(_downloadPath))
         {
-            ShowError("The downloaded update couldn't be found. Download it again.");
+            ShowError(Loc.T("L.Update.ErrorMissingDownload"));
             return;
         }
 
@@ -333,14 +328,9 @@ public partial class UpdateDialog : Window
                 var installerPath = _service.PrepareInstallerLaunch(_update.InstallerAsset!, _downloadPath);
                 Process.Start(UpdateService.CreateInstallerStartInfo(installerPath));
             }
-            else if (UsesPortableFlow)
-            {
-                var scriptPath = _service.CreatePortableApplyScript(_update.PortableAsset!, _downloadPath, AppContext.BaseDirectory, Environment.ProcessId);
-                Process.Start(_service.CreatePortableLauncherStartInfo(scriptPath));
-            }
             else
             {
-                ShowError("This release doesn't include an installer for installed copies of WinZip. Download the update from GitHub and install it manually.");
+                ShowError(Loc.T("L.Update.ErrorNoInstaller"));
                 return;
             }
 
@@ -363,14 +353,15 @@ public partial class UpdateDialog : Window
         ShowState(DialogState.Available);
     }
 
+    // Exception messages from WinZip.Core are authored in English; Loc.Core translates the known ones.
     private static string DescribeError(Exception ex) => ex switch
     {
-        UpdateChecksumException => ex.Message,
-        UpdateCheckException => ex.Message,
-        FileNotFoundException => ex.Message,
-        DirectoryNotFoundException => ex.Message,
-        InvalidOperationException => ex.Message,
-        UnauthorizedAccessException => "WinZip doesn't have permission to save the update file. Check the destination folder and try again.",
-        _ => "Something went wrong while updating WinZip. Try again later.",
+        UpdateChecksumException => Loc.Core(ex.Message) ?? ex.Message,
+        UpdateCheckException => Loc.Core(ex.Message) ?? ex.Message,
+        FileNotFoundException => Loc.Core(ex.Message) ?? ex.Message,
+        DirectoryNotFoundException => Loc.Core(ex.Message) ?? ex.Message,
+        InvalidOperationException => Loc.Core(ex.Message) ?? ex.Message,
+        UnauthorizedAccessException => Loc.T("L.Update.ErrorPermission"),
+        _ => Loc.T("L.Update.ErrorGeneric"),
     };
 }

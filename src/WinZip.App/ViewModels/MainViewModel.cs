@@ -7,11 +7,12 @@ using Microsoft.Win32;
 using WinZip.App.Infrastructure;
 using WinZip.App.Models;
 using WinZip.App.Services;
+using WinZip.App.Views.Dialogs;
 using WinZip.Core;
 
 namespace WinZip.App.ViewModels;
 
-/// <summary>Root view model: navigation, recents, theme, task overlay, toasts and shared services.</summary>
+/// <summary>Root view model: navigation, recents, theme, task progress window, toasts and shared services.</summary>
 public sealed class MainViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
@@ -29,7 +30,7 @@ public sealed class MainViewModel : ObservableObject
         Task = new TaskViewModel();
         Toast = new ToastViewModel();
         Updates = new UpdateService();
-        AsyncRelayCommand.ToastHost = message => Toast.Show(MessageKind.Error, "Something went wrong", message);
+        AsyncRelayCommand.ToastHost = message => Toast.Show(MessageKind.Error, Loc.T("L.Common.SomethingWentWrong"), Loc.Core(message) ?? message);
 
         foreach (var recent in settingsService.Settings.RecentFiles.Take(MaxRecents)) Recents.Add(recent);
 
@@ -57,7 +58,6 @@ public sealed class MainViewModel : ObservableObject
     public UpdateService Updates { get; }
 
     private bool _updateCheckRunning;
-    private static readonly TimeSpan AutoUpdateCheckInterval = TimeSpan.FromHours(24);
 
     public ObservableCollection<RecentArchive> Recents { get; } = [];
 
@@ -97,7 +97,7 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsDarkTheme => ThemeService.EffectiveTheme == "dark";
     public string ThemeGlyph => IsDarkTheme ? "\uE706" : "\uE708";
-    public string ThemeTooltip => IsDarkTheme ? "Switch to light theme" : "Switch to dark theme";
+    public string ThemeTooltip => IsDarkTheme ? Loc.T("L.TitleBar.SwitchToLight") : Loc.T("L.TitleBar.SwitchToDark");
 
     // ------------------------------------------------------------ startup
 
@@ -165,8 +165,8 @@ public sealed class MainViewModel : ObservableObject
 
         if (!ArchiveService.IsBackendAvailable)
         {
-            Dialogs.ShowMessage("Archive engine not found",
-                "WinZip couldn't find the 7-Zip engine (7z.exe). Reinstall WinZip, or place 7z.exe and 7z.dll next to WinZip.exe, then restart the app.",
+            Dialogs.ShowMessage(Loc.T("L.Main.EngineNotFoundTitle"),
+                Loc.T("L.Main.EngineNotFoundDetail"),
                 MessageKind.Warning);
         }
         else if (Settings.AutoCheckUpdates && Environment.GetEnvironmentVariable("WINZIP_NO_UPDATE_CHECK") != "1")
@@ -179,7 +179,21 @@ public sealed class MainViewModel : ObservableObject
 
     public static Version CurrentVersion => UpdateService.ParseVersion(AppInfo.Version);
 
-    /// <summary>Checks GitHub releases for a newer version. Silent checks only show a toast when an update exists.</summary>
+    /// <summary>Title-bar version badge derived from the assembly version, e.g. "v1.1" for 1.1.0.</summary>
+    public string VersionBadgeText { get; } = BuildVersionBadge();
+
+    private static string BuildVersionBadge()
+    {
+        if (UpdateService.TryParseVersion(AppInfo.Version, out var version))
+            return $"v{Math.Max(version.Major, 0)}.{Math.Max(version.Minor, 0)}";
+        var raw = AppInfo.Version.Trim().TrimStart('v', 'V');
+        return "v" + (raw.Length > 0 ? raw : "1.0");
+    }
+
+    /// <summary>
+    /// Checks GitHub releases for a newer version. Silent checks run on every launch and always show
+    /// the "Update available" toast when a newer release exists, until the user updates.
+    /// </summary>
     public async Task CheckForUpdatesAsync(bool silent)
     {
         if (_updateCheckRunning) return;
@@ -193,34 +207,33 @@ public sealed class MainViewModel : ObservableObject
             }
             else
             {
-                info = await RunIndeterminateAsync("Checking for updates", "Looking for a newer WinZip release on GitHub…",
+                info = await RunIndeterminateAsync(Loc.T("L.Main.CheckingUpdatesTitle"), Loc.T("L.Main.CheckingUpdatesSubtitle"),
                     ct => Updates.CheckForUpdateAsync(CurrentVersion, ct), canCancel: true);
             }
 
-            // Throttle automatic checks (successful or not) to once per interval.
+            // Record when the last check ran (informational only; automatic checks are not throttled).
             Settings.LastUpdateCheckUtc = DateTime.UtcNow;
             _settingsService.NotifyChanged();
 
             if (info is null)
             {
                 if (!silent)
-                    Toast.Show(MessageKind.Success, "You're up to date", $"WinZip {AppInfo.Version} is the latest version.");
+                    Toast.Show(MessageKind.Success, Loc.T("L.Main.UpToDateTitle"), Loc.F("L.Main.UpToDateDetail", AppInfo.Version));
                 return;
             }
 
             if (silent)
             {
-                // Don't nag on every launch for the same release.
-                if (string.Equals(Settings.LastNotifiedUpdateTag, info.TagName, StringComparison.OrdinalIgnoreCase)) return;
+                // Remind on every launch while a newer release is available; never suppress the prompt.
                 Settings.LastNotifiedUpdateTag = info.TagName;
                 _settingsService.NotifyChanged();
 
                 var version = UpdateService.FormatVersion(info.Version);
                 var detail = string.IsNullOrWhiteSpace(info.Title)
-                    ? $"WinZip {version} is available to download and install."
+                    ? Loc.F("L.Main.UpdateAvailableDetail", version)
                     : info.Title.Trim();
-                Toast.Show(MessageKind.Info, $"Update available: WinZip {version}", VisualHelpers.TrimMiddle(detail, 90),
-                    "View update", () => ShowUpdateDialog(info));
+                Toast.Show(MessageKind.Info, Loc.F("L.Main.UpdateAvailableToastTitle", version), VisualHelpers.TrimMiddle(detail, 90),
+                    Loc.T("L.Main.ViewUpdate"), () => ShowUpdateDialog(info));
                 return;
             }
 
@@ -228,15 +241,16 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            if (!silent) Toast.Show(MessageKind.Info, "Update check canceled", "You can check again at any time.");
+            if (!silent) Toast.Show(MessageKind.Info, Loc.T("L.Main.UpdateCheckCanceledTitle"), Loc.T("L.Main.UpdateCheckCanceledDetail"));
         }
         catch (UpdateCheckException ex)
         {
-            if (!silent) Dialogs.ShowMessage("Couldn't check for updates", ex.Message, MessageKind.Warning);
+            // DialogService.ShowMessage translates known Core messages (Loc.Core) before showing them.
+            if (!silent) Dialogs.ShowMessage(Loc.T("L.Main.UpdateCheckFailedTitle"), ex.Message, MessageKind.Warning);
         }
         catch (Exception ex)
         {
-            if (!silent) Dialogs.ShowMessage("Couldn't check for updates", "Something went wrong while checking for updates.\n\n" + ex.Message, MessageKind.Warning);
+            if (!silent) Dialogs.ShowMessage(Loc.T("L.Main.UpdateCheckFailedTitle"), Loc.F("L.Main.UpdateCheckFailedDetail", Loc.Core(ex.Message) ?? ex.Message), MessageKind.Warning);
         }
         finally
         {
@@ -248,10 +262,8 @@ public sealed class MainViewModel : ObservableObject
     {
         try
         {
-            // Let the window settle first; checks never block the UI or show dialogs.
+            // Let the window settle first; checks run on every launch, never block the UI and never show dialogs.
             await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(2));
-            var last = Settings.LastUpdateCheckUtc;
-            if (last is not null && DateTime.UtcNow - last.Value < AutoUpdateCheckInterval) return;
             await CheckForUpdatesAsync(silent: true);
         }
         catch
@@ -392,13 +404,26 @@ public sealed class MainViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Open archive",
-            Filter = FormatRegistry.BuildOpenFileFilter(),
+            Title = Loc.T("L.Main.OpenArchiveDialogTitle"),
+            Filter = BuildArchiveOpenFilter(),
             CheckFileExists = true,
             Multiselect = false,
         };
         if (dialog.ShowDialog() == true)
             await OpenArchiveAsync(dialog.FileName);
+    }
+
+    /// <summary>Localizes the filter descriptions of FormatRegistry.BuildOpenFileFilter(); the patterns stay untouched.</summary>
+    private static string BuildArchiveOpenFilter()
+    {
+        var filter = FormatRegistry.BuildOpenFileFilter();
+        const string supportedPrefix = "All supported archives (";
+        const string allFilesSuffix = "|All files (*.*)|*.*";
+        if (filter.StartsWith(supportedPrefix, StringComparison.Ordinal))
+            filter = Loc.T("L.Dialog.FilterSupportedArchives") + " (" + filter[supportedPrefix.Length..];
+        if (filter.EndsWith(allFilesSuffix, StringComparison.Ordinal))
+            filter = filter[..^allFilesSuffix.Length] + "|" + Loc.T("L.Dialog.FilterAllFiles");
+        return filter;
     }
 
     private static string CleanArgument(string? value) => (value ?? string.Empty).Trim().Trim('"');
@@ -407,11 +432,11 @@ public sealed class MainViewModel : ObservableObject
     {
         string fullPath;
         try { fullPath = Path.GetFullPath(path); }
-        catch { Dialogs.ShowMessage("Couldn't open archive", "The file path isn't valid.", MessageKind.Error); return; }
+        catch { Dialogs.ShowMessage(Loc.T("L.Main.OpenArchiveFailedTitle"), Loc.T("L.Main.InvalidPath"), MessageKind.Error); return; }
 
         if (!File.Exists(fullPath))
         {
-            Dialogs.ShowMessage("Couldn't open archive", $"The file could not be found:\n{fullPath}", MessageKind.Error);
+            Dialogs.ShowMessage(Loc.T("L.Main.OpenArchiveFailedTitle"), Loc.F("L.Main.FileNotFoundDetail", fullPath), MessageKind.Error);
             return;
         }
 
@@ -420,7 +445,7 @@ public sealed class MainViewModel : ObservableObject
             ArchiveListing listing;
             try
             {
-                listing = await RunIndeterminateAsync($"Opening {Path.GetFileName(fullPath)}", "Reading archive contents…",
+                listing = await RunIndeterminateAsync(Loc.F("L.Main.OpeningFileTitle", Path.GetFileName(fullPath)), Loc.T("L.Main.ReadingArchiveSubtitle"),
                     ct => ArchiveService.ListAsync(fullPath, password, ct));
             }
             catch (ArchivePasswordException)
@@ -436,12 +461,13 @@ public sealed class MainViewModel : ObservableObject
             }
             catch (WinZipException ex)
             {
-                Dialogs.ShowMessage("Couldn't open archive", ex.Message, MessageKind.Error);
+                // Core messages are translated for display by DialogService.ShowMessage (Loc.Core).
+                Dialogs.ShowMessage(Loc.T("L.Main.OpenArchiveFailedTitle"), ex.Message, MessageKind.Error);
                 return;
             }
             catch (Exception ex)
             {
-                Dialogs.ShowMessage("Couldn't open archive", "Something went wrong while opening this archive.\n\n" + ex.Message, MessageKind.Error);
+                Dialogs.ShowMessage(Loc.T("L.Main.OpenArchiveFailedTitle"), Loc.F("L.Main.OpenArchiveFailedDetail", Loc.Core(ex.Message) ?? ex.Message), MessageKind.Error);
                 return;
             }
 
@@ -465,11 +491,11 @@ public sealed class MainViewModel : ObservableObject
     {
         string fullPath;
         try { fullPath = Path.GetFullPath(archivePath); }
-        catch { Dialogs.ShowMessage("Couldn't extract archive", "The file path isn't valid.", MessageKind.Error); return; }
+        catch { Dialogs.ShowMessage(Loc.T("L.Main.ExtractArchiveFailedTitle"), Loc.T("L.Main.InvalidPath"), MessageKind.Error); return; }
 
         if (!File.Exists(fullPath))
         {
-            Dialogs.ShowMessage("Couldn't extract archive", $"The file could not be found:\n{fullPath}", MessageKind.Error);
+            Dialogs.ShowMessage(Loc.T("L.Main.ExtractArchiveFailedTitle"), Loc.F("L.Main.FileNotFoundDetail", fullPath), MessageKind.Error);
             return;
         }
 
@@ -480,7 +506,7 @@ public sealed class MainViewModel : ObservableObject
         {
             try
             {
-                listing = await RunIndeterminateAsync($"Opening {displayName}", "Reading archive contents…",
+                listing = await RunIndeterminateAsync(Loc.F("L.Main.OpeningFileTitle", displayName), Loc.T("L.Main.ReadingArchiveSubtitle"),
                     ct => ArchiveService.ListAsync(fullPath, password, ct));
                 break;
             }
@@ -491,8 +517,8 @@ public sealed class MainViewModel : ObservableObject
                 password = entered;
             }
             catch (OperationCanceledException) { return; }
-            catch (WinZipException ex) { Dialogs.ShowMessage("Couldn't extract archive", ex.Message, MessageKind.Error); return; }
-            catch (Exception ex) { Dialogs.ShowMessage("Couldn't extract archive", ex.Message, MessageKind.Error); return; }
+            catch (WinZipException ex) { Dialogs.ShowMessage(Loc.T("L.Main.ExtractArchiveFailedTitle"), ex.Message, MessageKind.Error); return; }
+            catch (Exception ex) { Dialogs.ShowMessage(Loc.T("L.Main.ExtractArchiveFailedTitle"), ex.Message, MessageKind.Error); return; }
         }
 
         AddRecent(fullPath, listing.DisplayFormat, listing.PhysicalSize);
@@ -512,7 +538,7 @@ public sealed class MainViewModel : ObservableObject
         {
             try
             {
-                var result = await RunOperationAsync("Extracting here", displayName, indeterminate: false, canCancel: true,
+                var result = await RunOperationAsync(Loc.T("L.Main.ExtractingHereTitle"), displayName, indeterminate: false, canCancel: true,
                     (ct, progress) => ArchiveService.ExtractAsync(fullPath, destination, new ExtractionOptions
                     {
                         Overwrite = overwrite,
@@ -521,32 +547,33 @@ public sealed class MainViewModel : ObservableObject
                     }, progress, ct));
 
                 Navigate("Home");
-                var summary = $"Extracted {Formatting.FormatCount(listing.FileCount, "file")} into {VisualHelpers.TrimMiddle(destination, 46)}";
+                var summary = Loc.F("L.Main.ExtractHereSummary",
+                    Loc.Count(listing.FileCount, "File", "Gen"), VisualHelpers.TrimMiddle(destination, 46));
                 if (result?.HasWarnings == true)
-                    Toast.Show(MessageKind.Warning, "Extraction finished with warnings", result.Message ?? summary, "Open folder", () => ShellService.OpenFolder(destination));
+                    Toast.Show(MessageKind.Warning, Loc.T("L.Archive.ToastExtractWarningsTitle"), Loc.Core(result.Message) ?? summary, Loc.T("L.Common.OpenFolder"), () => ShellService.OpenFolder(destination));
                 else
-                    Toast.Show(MessageKind.Success, "Extraction complete", summary, "Open folder", () => ShellService.OpenFolder(destination));
+                    Toast.Show(MessageKind.Success, Loc.T("L.Archive.ToastExtractCompleteTitle"), summary, Loc.T("L.Common.OpenFolder"), () => ShellService.OpenFolder(destination));
                 return;
             }
             catch (ArchivePasswordException)
             {
-                var entered = Dialogs.PromptPassword(displayName, retry: password is not null, errorMessage: "That password didn't work. Please try again.");
+                var entered = Dialogs.PromptPassword(displayName, retry: password is not null, errorMessage: Loc.T("L.Archive.ExtractWrongPassword"));
                 if (entered is null) return;
                 password = entered;
             }
             catch (OperationCanceledException)
             {
-                Toast.Show(MessageKind.Info, "Extraction canceled", "Some files may have been partially extracted.");
+                Toast.Show(MessageKind.Info, Loc.T("L.Archive.ToastExtractCanceledTitle"), Loc.T("L.Archive.ToastExtractCanceledDetail"));
                 return;
             }
             catch (WinZipException ex)
             {
-                Dialogs.ShowMessage("Extraction failed", ex.Message, MessageKind.Error);
+                Dialogs.ShowMessage(Loc.T("L.Archive.ErrorExtractFailedTitle"), ex.Message, MessageKind.Error);
                 return;
             }
             catch (Exception ex)
             {
-                Dialogs.ShowMessage("Extraction failed", "Something went wrong during extraction.\n\n" + ex.Message, MessageKind.Error);
+                Dialogs.ShowMessage(Loc.T("L.Archive.ErrorExtractFailedTitle"), Loc.F("L.Archive.ErrorExtractFailedDetail", Loc.Core(ex.Message) ?? ex.Message), MessageKind.Error);
                 return;
             }
         }
@@ -557,7 +584,7 @@ public sealed class MainViewModel : ObservableObject
         if (!File.Exists(recent.Path))
         {
             RemoveRecent(recent);
-            Dialogs.ShowMessage("Archive not found", $"This file no longer exists:\n{recent.Path}", MessageKind.Warning);
+            Dialogs.ShowMessage(Loc.T("L.Main.ArchiveNotFoundTitle"), Loc.F("L.Main.ArchiveNotFoundDetail", recent.Path), MessageKind.Warning);
             return;
         }
         await OpenArchiveAsync(recent.Path);
@@ -594,33 +621,179 @@ public sealed class MainViewModel : ObservableObject
 
     // ------------------------------------------------------------ task helpers
 
-    /// <summary>Runs work under an indeterminate task overlay (opening archives, deletes).</summary>
+    /// <summary>How long a task runs before its progress window appears; quick tasks never flash a window.</summary>
+    private const int TaskWindowDelayMs = 180;
+
+    private DispatcherTimer? _taskWindowTimer;
+    private TaskProgressWindow? _taskWindow;
+    private Window? _taskWindowOwner;
+    private bool _taskWindowOwnerWasEnabled = true;
+
+    /// <summary>Runs work under an indeterminate task window (opening archives, deletes).</summary>
     public async Task<T> RunIndeterminateAsync<T>(string title, string subtitle, Func<CancellationToken, Task<T>> work, bool canCancel = false)
     {
         Task.Begin(title, subtitle, indeterminate: true, canCancel: canCancel);
+        var ownsPresentation = TryBeginTaskPresentation();
         try
         {
             return await work(Task.CurrentToken);
         }
         finally
         {
+            if (ownsPresentation) EndTaskPresentation();
             Task.Complete();
         }
     }
 
-    /// <summary>Runs an archive operation with the progress overlay and returns its result.</summary>
+    /// <summary>Runs an archive operation with the compact progress window and returns its result.</summary>
     public async Task<OperationResult?> RunOperationAsync(string title, string subtitle, bool indeterminate, bool canCancel,
         Func<CancellationToken, Action<OperationProgress>, Task<OperationResult>> operation)
     {
-        Task.Begin(title, subtitle, indeterminate, canCancel);
+        Task.Begin(title, subtitle, indeterminate, canCancel, canPause: true);
+        var ownsPresentation = TryBeginTaskPresentation();
         try
         {
             var progress = Task.CreateProgressHandler();
-            return await operation(Task.CurrentToken, progress);
+            // Make the task's pause controller ambient so 7-Zip child processes started by the operation get registered.
+            using (OperationPause.Use(Task.Controller))
+            {
+                return await operation(Task.CurrentToken, progress);
+            }
         }
         finally
         {
+            if (ownsPresentation) EndTaskPresentation();
             Task.Complete();
+        }
+    }
+
+    // ------------------------------------------------------------ task progress window
+
+    /// <summary>
+    /// Arms the one-shot timer that shows the progress window after <see cref="TaskWindowDelayMs"/>.
+    /// Returns false when another operation already owns the presentation, so a second window never opens.
+    /// </summary>
+    private bool TryBeginTaskPresentation()
+    {
+        if (_taskWindowTimer is not null || _taskWindow is not null) return false;
+
+        var timer = new DispatcherTimer(DispatcherPriority.Normal, Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(TaskWindowDelayMs),
+        };
+        timer.Tick += OnTaskWindowTimerTick;
+        _taskWindowTimer = timer;
+        timer.Start();
+        return true;
+    }
+
+    private void OnTaskWindowTimerTick(object? sender, EventArgs e)
+    {
+        StopTaskWindowTimer();
+        if (!Task.IsActive || _taskWindow is not null) return;
+        ShowTaskWindow();
+    }
+
+    private void StopTaskWindowTimer()
+    {
+        var timer = _taskWindowTimer;
+        if (timer is null) return;
+        _taskWindowTimer = null;
+        timer.Stop();
+        timer.Tick -= OnTaskWindowTimerTick;
+    }
+
+    private void ShowTaskWindow()
+    {
+        var window = new TaskProgressWindow(Task);
+
+        // Owned by the main window so it centers over it and stays above it. The owner is disabled
+        // while the task runs: the app behaves modally without covering the main window.
+        var owner = Application.Current?.MainWindow;
+        if (owner is { IsLoaded: true, IsVisible: true })
+        {
+            try
+            {
+                window.Owner = owner;
+                _taskWindowOwner = owner;
+                _taskWindowOwnerWasEnabled = owner.IsEnabled;
+                owner.IsEnabled = false;
+            }
+            catch (Exception ex)
+            {
+                App.LogError("TaskProgressWindow.Owner", ex);
+                _taskWindowOwner = null;
+                try { window.Owner = null; } catch { /* ignore */ }
+            }
+        }
+
+        window.Closed += OnTaskWindowClosed;
+        _taskWindow = window;
+        try
+        {
+            window.Show();
+        }
+        catch (Exception ex)
+        {
+            // Progress presentation must never break the operation itself.
+            App.LogError("TaskProgressWindow.Show", ex);
+            _taskWindow = null;
+            window.Closed -= OnTaskWindowClosed;
+            try { window.Close(); } catch { /* not shown */ }
+            RestoreTaskWindowOwner();
+        }
+    }
+
+    private void OnTaskWindowClosed(object? sender, EventArgs e)
+    {
+        if (sender is TaskProgressWindow window)
+        {
+            window.Closed -= OnTaskWindowClosed;
+            if (ReferenceEquals(_taskWindow, window)) _taskWindow = null;
+        }
+        RestoreTaskWindowOwner();
+    }
+
+    /// <summary>Stops a pending show timer, closes the window if it is open and re-enables the main window.</summary>
+    private void EndTaskPresentation()
+    {
+        StopTaskWindowTimer();
+
+        var window = _taskWindow;
+        _taskWindow = null;
+        if (window is not null)
+        {
+            window.Closed -= OnTaskWindowClosed;
+            try
+            {
+                window.AllowClose = true;
+                window.Close();
+            }
+            catch (Exception ex)
+            {
+                App.LogError("TaskProgressWindow.Close", ex);
+            }
+        }
+
+        RestoreTaskWindowOwner();
+    }
+
+    private void RestoreTaskWindowOwner()
+    {
+        var owner = _taskWindowOwner;
+        _taskWindowOwner = null;
+        if (owner is null) return;
+
+        var wasEnabled = _taskWindowOwnerWasEnabled;
+        _taskWindowOwnerWasEnabled = true;
+        try
+        {
+            // The owner may already be closing or torn down (app shutdown); restoring is best effort.
+            if (owner.IsLoaded) owner.IsEnabled = wasEnabled;
+        }
+        catch (Exception ex)
+        {
+            App.LogError("TaskProgressWindow.RestoreOwner", ex);
         }
     }
 

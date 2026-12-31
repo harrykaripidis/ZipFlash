@@ -43,17 +43,22 @@ WinZip is a modern, open-source archive manager for Windows, built with **C#**, 
 ## Features
 
 - **Modern interface** — dark and light themes, custom window chrome, and a clean layout focused on your archives.
+- **Snappy startup** — ReadyToRun-compiled, uncompressed single-file executable opens in about 0.7 s (about 1.2 s on the very first launch); adding huge folders to a new archive never freezes the window because sizes are summed in the background.
 - **Drag and drop** — drop an archive to open it, or drop files and folders to start a new archive.
-- **Archive browser** — folder navigation with breadcrumbs, search, sorting, and multi-select.
-- **Extraction with feedback** — live progress, speed, and ETA, with a cancel button; extract the whole archive or just the selected entries.
+- **Archive browser** — folder navigation with breadcrumbs, search, sorting, multi-select, and smooth animated mouse-wheel scrolling.
+- **Extraction with feedback** — live progress, speed, and ETA, with pause, resume and cancel; extract the whole archive or just the selected entries.
+- **Pause & Resume** — freeze compression, extraction, testing or add-to-archive at any moment and continue exactly where you left off. Engine processes (including both processes of streaming `.tar.xz`/`.tar.bz2`/`.tar.zst`) are suspended, in-process `.tar.gz` work pauses cooperatively, speed/ETA exclude paused time, and Cancel/Esc still works while paused. Pausing isn't offered for opening/listing archives, refresh, update checks or removing entries.
+- **Compact progress window** — compressing, extracting and testing run in one small dialog-sized progress window (580 px, the same width as the Extract box) instead of a big overlay covering the main window; quick tasks never flash it.
+- **Faster than the engine's default wrapper** — `.tar.gz` creation is a single in-process pass (3.2× faster than before, 3.3× faster than 7-Zip's two-step flow on our 100 MB benchmark), listing is up to 4.5× faster, testing up to 8.3×; `.tar.xz` / `.tar.bz2` / `.tar.zst` list/test/extract stream without temporary files, and `.tar.xz` / `.tar.bz2` creation streams the TAR straight into 7-Zip too (~6–22% faster than raw 7-Zip's two-step flow, no temp `.tar`). Plain 7Z/ZIP operations match raw 7-Zip CLI speed (same engine), with duplicate passes removed.
+- **Two languages** — English and Ελληνικά, switchable any time from **Settings → Appearance → Language**.
 - **Compression** — create archives in 10 formats with six compression presets.
 - **Password protection** — 7Z with AES-256 and optional file-name encryption (`-mhe=on`); ZIP with AES-256.
 - **Test integrity** — verify an archive without extracting it.
 - **Edit archives** — add files or folders and delete entries in 7Z, ZIP, and TAR archives.
 - **Layered tarballs** — `.tar.gz` / `.tgz`, `.tar.bz2` / `.tbz2`, `.tar.xz` / `.txz`, and `.tar.zst` / `.tzst` are browsed and extracted as a single archive.
 - **Recent archives** — get back to the archives you worked with recently.
-- **Windows Explorer integration** — right-click any archive for **Open with WinZip**, **Extract with WinZip…** and **Extract here with WinZip**, right-click any file or folder for **Compress with WinZip…**, and pick WinZip from **Open with** or **Settings → Default apps**.
-- **Automatic updates** — quiet daily checks on GitHub Releases, SHA-256 verified downloads, and one-click updates for both the installed and portable builds.
+- **Windows Explorer integration** — on Windows 11 a **WinZip ›** submenu appears directly in the first right-click menu (*Extract here with WinZip*, *Extract to folder…*, *Open with WinZip*, *Compress with WinZip…*) via a signed sparse MSIX shell extension; classic **Open with WinZip / Extract / Extract here / Compress** verbs are registered as fallback, and WinZip is selectable in **Open with** and **Settings → Default apps**.
+- **Automatic updates** — checks GitHub Releases on every launch, verifies the normal Windows installer with SHA-256, and hands over to it with one click.
 - **Polished motion** — smooth page transitions, animated dialogs, sliding switches, a live progress bar, and toast notifications, all respecting Windows' animation setting.
 - **Accessible by design** — full keyboard navigation and screen-reader names on controls.
 - **Crash-safe** — unexpected errors are logged to `%TEMP%\WinZip\logs\error.log` and never take the app down.
@@ -95,8 +100,8 @@ Get the latest release from the [Releases page](https://github.com/harrykaripidi
 
 | Asset | Description |
 | --- | --- |
-| `WinZip-1.0.0-win-x64-portable.zip` | **Portable build.** Self-contained single-file `WinZip.exe` plus `7z.exe`, `7z.dll`, and `portable.flag` (which keeps settings next to the executable). Extract anywhere and run. |
-| `WinZip-1.0.0-win-x64-setup.exe` | **Installer.** Built with Inno Setup; installs per-machine into Program Files and creates Start Menu and Desktop shortcuts. |
+| `WinZip-1.1.0-win-x64-portable.zip` | **Portable build.** Self-contained single-file `WinZip.exe` plus `7z.exe`, `7z.dll`, and `portable.flag` (which keeps settings next to the executable). Extract anywhere and run. |
+| `WinZip-1.1.0-win-x64-setup.exe` | **Installer.** Built with Inno Setup; installs per-machine into Program Files and creates Start Menu and Desktop shortcuts. |
 | `SHA256SUMS.txt` | SHA-256 checksums for the release assets. |
 
 ## Usage
@@ -147,23 +152,32 @@ Settings are saved as JSON:
 
 Portable mode is switched on by the `portable.flag` file shipped in the portable zip (or by setting `WINZIP_PORTABLE=1`). Keep the app folder together and your preferences, recent archives, and theme travel with it.
 
+The interface language is stored as `"Language": "en"` or `"el"` in the same settings file and can be changed any time from **Settings → Appearance → Language** (English / Ελληνικά); WinZip restarts automatically to apply the new language.
+
+<p align="center">
+  <img src="docs/screenshots/home-el.png" alt="WinZip in Greek (Ελληνικά)" width="100%">
+</p>
+
 ## Explorer integration & Default apps
 
-WinZip registers itself per-user (no administrator rights needed) so Windows Explorer and the **Default apps** page can offer it:
+WinZip integrates with Windows Explorer and the **Default apps** page so it's available from the first right-click menu on Windows 11 and from **Open with** everywhere:
 
-- **Archive right-click menu** — **Open with WinZip**, **Extract with WinZip…** (opens the archive and its Extract dialog) and **Extract here with WinZip** (extracts straight into the archive's folder using your overwrite preference).
-- **Compress from anywhere** — **Compress with WinZip…** on any file or folder, or on a folder background, opens the New archive page pre-filled with your selection.
+- **Windows 11 top-level menu** — a **WinZip ›** submenu appears directly in the modern right-click menu (no *Show more options* needed):
+  - For an archive: **Extract here with WinZip**, **Extract to folder…**, **Open with WinZip**, **Compress with WinZip…**
+  - For files/folders or folder backgrounds: **Compress with WinZip…** (or *Compress this folder with WinZip…*)
+  - This is powered by a native `IExplorerCommand` shell extension (`WinZip.ShellExtension.dll`) shipped in a signed sparse MSIX package (`integration\WinZip.ShellExtension.msix`) — see [`shell/README.md`](shell/README.md).
+- **Classic right-click verbs (fallback / Windows 10)** — **Open with WinZip**, **Extract with WinZip…**, **Extract here with WinZip**, and **Compress with WinZip…** are registered per-user in the registry. On Windows 11 without the modern menu package they appear under **Show more options**; on Windows 10 they appear directly.
 - **Default apps / Open with** — WinZip registers its `WinZip.Archive` ProgID, an `Open with` entry and its `RegisteredApplications` capabilities, so it shows up in **Open with** and in **Settings → Apps → Default apps**. Use **Settings → Explorer integration → Open Default apps** to pick WinZip as the default for `.zip`, `.7z`, `.rar`, and the other archive types.
 
-The setup program enables this integration automatically for the installing user and removes it on uninstall. Portable builds and installed builds can toggle it any time under **Settings → Explorer integration**. Windows 11 shows classic registry verbs under **Show more options** in the right-click menu; Windows 10 lists them directly.
+The setup program registers everything automatically (including trusting the bundled self-signed package certificate in the machine's Trusted People/Root stores and installing the sparse package) and removes it on uninstall. Portable builds and Settings → **Explorer integration** register the classic verbs and best-effort register the modern menu too: without administrator rights Windows only allows the signed package to be registered after its certificate is trusted, so the loose-layout registration is used when Developer Mode is available; otherwise the classic verbs remain available under *Show more options*. Restart Explorer (or sign out and back in) after enabling the integration for the modern menu to appear.
 
 ## Automatic updates
 
 WinZip updates itself from the [GitHub Releases](https://github.com/harrykaripidis/WinZip/releases) of this repository:
 
-- **Quiet checks** — on startup, at most once every 24 hours, WinZip asks GitHub for the latest release. When a newer version exists, a toast appears with a **View update** action; nothing interrupts your work. Turn this off under **Settings → Updates** or by setting `WINZIP_NO_UPDATE_CHECK=1`.
+- **Check on every launch** — every time WinZip starts it asks GitHub for the latest release. When a newer version exists, a toast appears with a **View update** action; nothing interrupts your work and nothing installs without your click. Turn this off under **Settings → Updates** or by setting `WINZIP_NO_UPDATE_CHECK=1`.
 - **Manual check** — use **Check now** in Settings or **Check for updates** on the About page to see the release notes and download size before updating.
-- **Right build for your install** — installed copies download `WinZip-<version>-win-x64-setup.exe` and hand over to the setup wizard; portable copies download `WinZip-<version>-win-x64-portable.zip`, replace the files in place, and restart automatically.
+- **Always the normal installer** — updates download `WinZip-<version>-win-x64-setup.exe` (the regular Windows setup, never the portable archive), then WinZip closes and hands over to the setup program.
 - **Verified downloads** — files are checked against the release's `SHA256SUMS.txt` when it is published, and nothing runs if the checksum doesn't match.
 
 ## Build from source
@@ -186,8 +200,10 @@ dotnet run --project src/WinZip.App/WinZip.App.csproj
 ```powershell
 dotnet publish src/WinZip.App/WinZip.App.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o dist/portable
+  -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true -o dist/portable
 ```
+
+The release build leaves the single-file executable uncompressed and ReadyToRun-compiled so WinZip opens fast (~0.7 s instead of ~1.0 s, and ~1.2 s instead of ~7.7 s on first launch). The portable ZIP and setup still compress the executable for download.
 
 ### Build the release packages
 
@@ -209,6 +225,7 @@ WinZip/
 ├── tools/
 │   └── 7zip/                   # Bundled 7-Zip 26.02 engine (7z.exe, 7z.dll) + License.txt
 ├── assets/                     # Logos and application icons
+├── shell/                      # Windows 11 IExplorerCommand shell extension + sparse MSIX package
 ├── installer/                  # Inno Setup installer script
 ├── scripts/                    # Release build and helper scripts
 ├── .github/workflows/          # CI and release automation

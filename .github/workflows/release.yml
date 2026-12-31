@@ -9,7 +9,7 @@ on:
       version:
         description: "Version to release (without the leading v), e.g. 1.0.0"
         required: false
-        default: "1.0.0"
+        default: "1.1.0"
         type: string
 
 # Needed so the workflow can create/update the GitHub release with GITHUB_TOKEN.
@@ -53,7 +53,7 @@ jobs:
           $ErrorActionPreference = "Stop"
 
           if ($env:EVENT_NAME -eq "workflow_dispatch") {
-            $version = if ([string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) { "1.0.0" } else { $env:INPUT_VERSION.Trim() }
+            $version = if ([string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) { "1.1.0" } else { $env:INPUT_VERSION.Trim() }
             $version = $version -replace '^[vV]', ''
             $tag = "v$version"
           } else {
@@ -72,6 +72,29 @@ jobs:
       - name: Test Core
         run: dotnet test tests/WinZip.Core.Tests/WinZip.Core.Tests.csproj -c Release --nologo
 
+      - name: Build Windows 11 shell extension
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          # IExplorerCommand DLL + sparse MSIX package (self-signed; the signing key stays in dist\shell and is not shipped).
+          & shell/build-shell.ps1 -Version $env:VERSION
+          if ($LASTEXITCODE -ne 0) { throw "shell/build-shell.ps1 failed with exit code $LASTEXITCODE." }
+
+          $integration = "dist/shell/integration"
+          foreach ($file in @(
+            "WinZip.ShellExtension.dll",
+            "AppxManifest.xml",
+            "WinZip.ShellExtension.msix",
+            "WinZip.ShellExtension.cer",
+            "Assets/StoreLogo.png",
+            "Assets/Square150x150Logo.png",
+            "Assets/Square44x44Logo.png")) {
+            $path = Join-Path $integration $file
+            if (-not (Test-Path $path -PathType Leaf)) { throw "Shell extension output is missing $file ($path)." }
+          }
+          Write-Host "Shell extension built: $integration"
+
       - name: Publish portable build
         shell: pwsh
         run: |
@@ -82,7 +105,8 @@ jobs:
           dotnet publish src/WinZip.App/WinZip.App.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true `
+            -p:EnableCompressionInSingleFile=false `
+            -p:PublishReadyToRun=true `
             -p:DebugType=none `
             "-p:Version=$env:VERSION" `
             -o dist/portable
@@ -105,6 +129,26 @@ jobs:
           foreach ($required in @("WinZip.exe", "7z.exe", "7z.dll", "7zip-License.txt")) {
             $path = Join-Path "dist/portable" $required
             if (-not (Test-Path $path -PathType Leaf)) { throw "Publish output is missing $path." }
+          }
+
+          # Windows 11 modern context menu payload: integration\ next to WinZip.exe. The .pfx signing key
+          # lives only in dist/shell and must never be copied into the portable package.
+          $integrationDest = "dist/portable/integration"
+          if (Test-Path $integrationDest) { Remove-Item $integrationDest -Recurse -Force }
+          Copy-Item -Path "dist/shell/integration" -Destination $integrationDest -Recurse -Force
+          foreach ($required in @(
+            "integration/WinZip.ShellExtension.dll",
+            "integration/AppxManifest.xml",
+            "integration/WinZip.ShellExtension.msix",
+            "integration/WinZip.ShellExtension.cer",
+            "integration/Assets/StoreLogo.png",
+            "integration/Assets/Square150x150Logo.png",
+            "integration/Assets/Square44x44Logo.png")) {
+            $path = Join-Path "dist/portable" $required
+            if (-not (Test-Path $path -PathType Leaf)) { throw "Publish output is missing $path." }
+          }
+          if (Get-ChildItem "dist/portable/integration" -Filter *.pfx -File -ErrorAction SilentlyContinue) {
+            throw "dist/portable/integration must not contain a signing key (*.pfx)."
           }
 
       - name: Assemble portable package
@@ -147,6 +191,19 @@ jobs:
             foreach ($expected in @("WinZip.exe", "7z.exe", "7z.dll", "7zip-License.txt", "portable.flag", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md")) {
               if ($entryNames -notcontains $expected) { throw "Portable zip is missing $expected at its root." }
             }
+            # Windows 11 modern context menu payload (shell\build-shell.ps1 output copied to integration\).
+            $normalizedEntries = @($entryNames | ForEach-Object { $_ -replace '\\', '/' })
+            foreach ($expected in @(
+              "integration/WinZip.ShellExtension.dll",
+              "integration/AppxManifest.xml",
+              "integration/WinZip.ShellExtension.msix",
+              "integration/WinZip.ShellExtension.cer",
+              "integration/Assets/StoreLogo.png",
+              "integration/Assets/Square150x150Logo.png",
+              "integration/Assets/Square44x44Logo.png")) {
+              if ($normalizedEntries -notcontains $expected) { throw "Portable zip is missing $expected." }
+            }
+            if (@($zip.Entries | Where-Object { $_.FullName -like "*.pfx" }).Count -gt 0) { throw "Portable zip must not contain signing keys (*.pfx)." }
             if (@($zip.Entries | Where-Object { $_.Name -ieq "settings.json" }).Count -gt 0) { throw "Portable zip must not contain settings.json." }
             if (@($zip.Entries | Where-Object { $_.FullName -like "*/WinZip.exe" }).Count -gt 0) { throw "Portable zip must not wrap its files in a subfolder." }
           } finally {
