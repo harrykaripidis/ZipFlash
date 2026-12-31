@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="3" x2="57" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B7BFF"/>
+      <stop offset="0.5" stop-color="#5A5CF2"/>
+      <stop offset="1" stop-color="#A445F6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(13 8) rotate(48) scale(54)">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="15" fill="url(#glow)"/>
+  <!-- bold simplified bolt -->
+  <path d="M37.5 9 L16.5 35.5 H28.5 L25 55 L48 27.5 H35.5 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

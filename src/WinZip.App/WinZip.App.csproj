@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>WinZip</AssemblyName>
+    <RootNamespace>WinZip.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinZip.Core\WinZip.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\icon.ico" Link="Assets\icon.ico" />
+    <Resource Include="..\..\assets\logo-256.png" Link="Assets\logo-256.png" />
+    <Resource Include="..\..\assets\logo-128.png" Link="Assets\logo-128.png" />
+    <Resource Include="..\..\assets\logo-64.png" Link="Assets\logo-64.png" />
+  </ItemGroup>
+
+  <!-- Bundle the 7-Zip engine next to WinZip.exe (portable and installed builds). -->
+  <ItemGroup>
+    <Content Include="..\..\tools\7zip\7z.exe" Link="7z.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Visible="false" />
+    <Content Include="..\..\tools\7zip\7z.dll" Link="7z.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Visible="false" />
+    <Content Include="..\..\tools\7zip\License.txt" Link="7zip-License.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Visible="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,145 @@
+<UserControl x:Class="WinZip.App.Views.FormatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:WinZip.App.Infrastructure"
+             FontFamily="{StaticResource UiFont}" UseLayoutRounding="True">
+    <Grid Margin="30,22,30,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="2,0,2,4">
+            <StackPanel>
+                <TextBlock Text="Formats" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{Binding SummaryText}" Style="{StaticResource PageSubtitle}" Margin="0,7,0,0"/>
+                <TextBlock Text="{Binding EngineLine}" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="270" Margin="0,4,0,0">
+                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="36,10,12,10" MinHeight="42"
+                         AutomationProperties.Name="Search formats"/>
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="14" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Left" Margin="13,0,0,0" IsHitTestVisible="False"/>
+                <TextBlock Text="Search formats…" FontSize="13" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="37,0,0,1" IsHitTestVisible="False"
+                           Visibility="{Binding SearchText, Converter={StaticResource TextToVis}, ConverterParameter=invert}"/>
+            </Grid>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,12,0,0">
+            <StackPanel Margin="0,0,0,28">
+
+                <!-- Empty search state -->
+                <Border Style="{StaticResource CardBorder}" Padding="28" Visibility="{Binding HasResults, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="26" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding EmptyMessage}" FontSize="14" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Create formats -->
+                <StackPanel Visibility="{Binding HasCreateResults, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="2,0,14,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="CREATE ARCHIVES" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="7,2,7,3" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding CreateCards.Count}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding CreateCards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardBorder}" Padding="16,15" Margin="0,0,14,14">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <infra:FileTypeBadge FileName="{Binding SampleFileName}" BadgeSize="42" VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                        <StackPanel Grid.Column="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <Border x:Name="Pill" Grid.Column="1" Background="{DynamicResource SubtleFill}" CornerRadius="7" Padding="8,3,8,4" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="PillText" Text="{Binding ActionLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding ExtensionsText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap" LineHeight="18.5" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCreate}" Value="True">
+                                        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                        <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Extract-only formats -->
+                <StackPanel Visibility="{Binding HasExtractResults, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="2,10,14,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="OPEN &amp; EXTRACT" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                            <Border Background="{DynamicResource SubtleFill}" CornerRadius="6" Padding="7,2,7,3" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding ExtractCards.Count}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding ExtractCards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardBorder}" Padding="16,15" Margin="0,0,14,14">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <infra:FileTypeBadge FileName="{Binding SampleFileName}" BadgeSize="42" VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                        <StackPanel Grid.Column="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Background="{DynamicResource SubtleFill}" CornerRadius="7" Padding="8,3,8,4" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ActionLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding ExtensionsText}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                       Foreground="{DynamicResource TextMuted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap" LineHeight="18.5" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

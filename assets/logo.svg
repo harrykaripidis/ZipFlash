@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="72" y1="24" x2="452" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B7BFF"/>
+      <stop offset="0.5" stop-color="#5A5CF2"/>
+      <stop offset="1" stop-color="#A445F6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(110 70) rotate(48) scale(420)">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(420 470) rotate(-140) scale(360)">
+      <stop offset="0" stop-color="#2A0A78" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2A0A78" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="176" y1="140" x2="336" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDE6FF"/>
+    </linearGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0B0B45" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+
+  <!-- App tile -->
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <rect width="512" height="512" fill="url(#vignette)"/>
+    <!-- subtle diagonal sheen -->
+    <path d="M-60 392 L392 -60 L470 -60 L-60 470 Z" fill="#FFFFFF" fill-opacity="0.055"/>
+  </g>
+  <rect x="7" y="7" width="498" height="498" rx="110" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"/>
+
+  <!-- Folder silhouette with a lightning-bolt cut-out -->
+  <g filter="url(#shadow)">
+    <path fill="url(#fg)" fill-rule="evenodd" d="
+      M94 174
+      c0-25 20-45 45-45h92c12 0 23 5 31 13l27 29h84c25 0 45 20 45 45v152c0 25-20 45-45 45H139c-25 0-45-20-45-45V174z
+      M286 190
+      L188 302
+      h58
+      l-20 96
+      l104-124
+      h-62
+      l18-84z"/>
+  </g>
+</svg>

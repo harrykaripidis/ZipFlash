@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+# WinZip .gitignore
+# Note: bundled 7-Zip binaries (tools/7zip/*.exe, tools/7zip/*.dll) and all
+# assets under assets/ are intentionally tracked and must not be ignored.
+# ---------------------------------------------------------------------------
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+dist/
+artifacts/
+publish/
+out/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Test results and coverage
+[Tt]est[Rr]esult*/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+coverage*.cobertura.xml
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.cache
+*.vspscc
+*.vssscc
+*.psess
+*.ncb
+*.sdf
+*.opensdf
+*.ipch
+
+# NuGet
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+project.lock.json
+packages/
+
+# JetBrains Rider / other IDEs
+.idea/
+*.DotSettings.user
+*.iml
+
+# OS metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# App-local state (portable mode writes these next to WinZip.exe)
+portable.flag
+settings.json
+settings.json.tmp

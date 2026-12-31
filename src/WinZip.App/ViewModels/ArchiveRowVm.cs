@@ -1,0 +1,874 @@
+using System.IO;
+using System.Windows.Input;
+using WinZip.App.Infrastructure;
+using WinZip.App.Models;
+using WinZip.Core;
+
+namespace WinZip.App.ViewModels;
+
+/// <summary>A visible row in the archive browser: a file, an explicit folder or a virtual folder.</summary>
+public sealed class ArchiveRowVm
+{
+    public string Name { get; init; } = string.Empty;
+    public string FullPath { get; init; } = string.Empty;
+    public string RawPath { get; init; } = string.Empty;
+    public bool IsDirectory { get; init; }
+    public int FileCount { get; init; }
+    public long Size { get; init; }
+    public long? PackedSize { get; init; }
+    public DateTime? Modified { get; init; }
+    public string? Crc { get; init; }
+    public bool IsEncrypted { get; init; }
+
+    public string SizeText => IsDirectory
+        ? (FileCount > 0 ? $"{FileCount} {(FileCount == 1 ? "item" : "items")}" : "Empty")
+        : Formatting.FormatBytes(Size);
+
+    public string PackedText => IsDirectory || PackedSize is null ? string.Empty : Formatting.FormatBytes(PackedSize.Value);
+
+    public string RatioText
+    {
+        get
+        {
+            if (IsDirectory || PackedSize is null || Size <= 0) return string.Empty;
+            var saved = 1.0 - (double)PackedSize.Value / Size;
+            if (saved <= 0.005) return "0%";
+            return $"{saved * 100:0}%";
+        }
+    }
+
+    public double SavingsFraction
+    {
+        get
+        {
+            if (IsDirectory || PackedSize is null || Size <= 0) return -1;
+            var saved = 1.0 - (double)PackedSize.Value / Size;
+            return saved < 0 ? 0 : saved;
+        }
+    }
+
+    public string ModifiedText => Formatting.FormatDate(Modified);
+
+    public string BadgeFileName => FullPath;
+}
+
+public sealed class BreadcrumbVm
+{
+    public string Label { get; init; } = string.Empty;
+    public string Path { get; init; } = string.Empty;
+    public bool IsLast { get; init; }
+    public ICommand? Command { get; init; }
+}
+
+/// <summary>Archive browser: listing, folders, search, sort, selection, extraction, testing and updates.</summary>
+public sealed class ArchiveViewModel : ObservableObject
+{
+    private sealed class FolderMeta
+    {
+        public long Size;
+        public int FileCount;
+        public bool AnyEncrypted;
+        public DateTime? Latest;
+        public bool AnyPacked;
+        public long PackedSum;
+    }
+
+    private readonly MainViewModel _main;
+    private readonly Dictionary<string, FolderMeta> _folders = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ArchiveEntry> _explicitFolders = new(StringComparer.OrdinalIgnoreCase);
+    private List<ArchiveRowVm> _selected = [];
+    private IReadOnlyList<ArchiveRowVm> _visibleEntries = [];
+    private IReadOnlyList<BreadcrumbVm> _breadcrumbs = [];
+    private string _currentFolder = string.Empty;
+    private string _searchText = string.Empty;
+    private bool _passwordSupplied;
+    private readonly bool _updatable;
+
+    public ArchiveViewModel(MainViewModel main, string archivePath, ArchiveListing listing, string? password)
+    {
+        _main = main;
+        ArchivePath = archivePath;
+        ArchiveFileName = Path.GetFileName(archivePath);
+        Listing = listing;
+        Password = password;
+        _passwordSupplied = password is not null;
+        _updatable = ArchiveService.IsUpdatableArchive(archivePath);
+
+        UpCommand = new RelayCommand(GoUp, () => CanGoUp);
+        ExtractAllCommand = new AsyncRelayCommand(ExtractAllAsync, () => Listing.FileCount > 0);
+        ExtractSelectedCommand = new AsyncRelayCommand(ExtractSelectedAsync, () => HasSelection);
+        TestCommand = new AsyncRelayCommand(TestAsync);
+        RefreshCommand = new AsyncRelayCommand(ReloadAsync);
+        AddFilesCommand = new AsyncRelayCommand(AddFilesAsync, () => IsUpdatable);
+        AddFolderCommand = new AsyncRelayCommand(AddFolderAsync, () => IsUpdatable);
+        DeleteSelectedCommand = new AsyncRelayCommand(DeleteSelectedAsync, () => IsUpdatable && HasSelection);
+        CopyPathCommand = new RelayCommand(CopyPath, () => HasSelection);
+        RevealArchiveCommand = new RelayCommand(() => Services.ShellService.RevealInExplorer(ArchivePath));
+
+        BuildFolderIndex();
+        BuildBreadcrumbs();
+        BuildRows();
+    }
+
+    public string ArchivePath { get; }
+    public string ArchiveFileName { get; }
+    public ArchiveListing Listing { get; private set; }
+    public string? Password { get; private set; }
+
+    public bool IsUpdatable => _updatable;
+    public bool IsEncrypted => Listing.HasEncryptedEntries || _passwordSupplied;
+    public string FormatBadgeFile => ArchivePath;
+    public string DisplayFormat => Listing.DisplayFormat;
+
+    public bool CanGoUp => _currentFolder.Length > 0;
+    public string CurrentFolder => _currentFolder;
+    public bool IsRootFolder => _currentFolder.Length == 0;
+
+    public ICommand UpCommand { get; }
+    public ICommand ExtractAllCommand { get; }
+    public ICommand ExtractSelectedCommand { get; }
+    public ICommand TestCommand { get; }
+    public ICommand RefreshCommand { get; }
+    public ICommand AddFilesCommand { get; }
+    public ICommand AddFolderCommand { get; }
+    public ICommand DeleteSelectedCommand { get; }
+    public ICommand CopyPathCommand { get; }
+    public ICommand RevealArchiveCommand { get; }
+
+    // ------------------------------------------------------------ summary properties
+
+    public string MetaLine
+    {
+        get
+        {
+            var parts = new List<string>
+            {
+                $"{Listing.DisplayFormat} archive",
+                Formatting.FormatCount(Listing.FileCount, "file"),
+            };
+            if (Listing.FolderCount > 0) parts.Add(Formatting.FormatCount(Listing.FolderCount, "folder"));
+
+            if (Listing.TotalSize > 0)
+                parts.Add($"{Formatting.FormatBytes(Listing.TotalSize)} → {Formatting.FormatBytes(Listing.PhysicalSize)}");
+            else
+                parts.Add(Formatting.FormatBytes(Listing.PhysicalSize));
+
+            var saved = Listing.SavedRatio;
+            if (saved is > 0.005 and < 0.995) parts.Add($"{saved.Value * 100:0}% smaller");
+
+            return string.Join("  •  ", parts);
+        }
+    }
+
+    public string EncryptionLabel => IsEncrypted ? "Encrypted" : string.Empty;
+
+    public IReadOnlyList<BreadcrumbVm> Breadcrumbs
+    {
+        get => _breadcrumbs;
+        private set => SetProperty(ref _breadcrumbs, value);
+    }
+
+    public IReadOnlyList<ArchiveRowVm> VisibleEntries
+    {
+        get => _visibleEntries;
+        private set
+        {
+            if (SetProperty(ref _visibleEntries, value))
+                OnPropertiesChanged(nameof(IsEmpty), nameof(EmptyTitle), nameof(EmptySubtitle), nameof(VisibleCount));
+        }
+    }
+
+    public int VisibleCount => _visibleEntries.Count;
+    public bool IsEmpty => _visibleEntries.Count == 0;
+
+    public string EmptyTitle => _searchText.Trim().Length > 0 ? "No matches in this folder" : "This folder is empty";
+
+    public string EmptySubtitle => _searchText.Trim().Length > 0
+        ? $"Nothing here matches \"{_searchText.Trim()}\"."
+        : (Listing.FileCount == 0 ? "The archive doesn't contain any files." : "Nothing to show in this folder.");
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (!SetProperty(ref _searchText, value ?? string.Empty)) return;
+            BuildRows();
+        }
+    }
+
+    // ------------------------------------------------------------ sorting
+
+    public string SortColumn { get; private set; } = "Name";
+    public bool SortAscending { get; private set; } = true;
+    public event Action? SortChanged;
+
+    public void SortBy(string column)
+    {
+        if (SortColumn == column) SortAscending = !SortAscending;
+        else
+        {
+            SortColumn = column;
+            SortAscending = column == "Name";
+        }
+        BuildRows();
+        SortChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------ selection
+
+    public int SelectedCount => _selected.Count;
+    public bool HasSelection => _selected.Count > 0;
+    public long SelectedBytes => _selected.Sum(r => r.Size);
+    public string SelectionSummary => _selected.Count == 0 ? string.Empty : $"{_selected.Count} selected  •  {Formatting.FormatBytes(SelectedBytes)}";
+
+    public void UpdateSelection(IEnumerable<ArchiveRowVm> rows)
+    {
+        _selected = rows.ToList();
+        OnPropertiesChanged(nameof(SelectedCount), nameof(HasSelection), nameof(SelectedBytes), nameof(SelectionSummary));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    // ------------------------------------------------------------ navigation
+
+    public void NavigateTo(string folderPath)
+    {
+        folderPath = (folderPath ?? string.Empty).Replace('\\', '/').Trim('/');
+        if (folderPath.Length > 0 && !FolderExists(folderPath)) return;
+
+        _currentFolder = folderPath;
+        if (_searchText.Length > 0)
+        {
+            _searchText = string.Empty;
+            OnPropertyChanged(nameof(SearchText));
+        }
+        OnPropertiesChanged(nameof(CurrentFolder), nameof(CanGoUp), nameof(IsRootFolder));
+        BuildBreadcrumbs();
+        BuildRows();
+        _selected = [];
+        NotifySelectionChanged();
+    }
+
+    private void GoUp()
+    {
+        if (!CanGoUp) return;
+        NavigateTo(ParentOf(_currentFolder));
+    }
+
+    private static string ParentOf(string path)
+    {
+        path = path.Trim('/');
+        var idx = path.LastIndexOf('/');
+        return idx < 0 ? string.Empty : path[..idx];
+    }
+
+    private bool FolderExists(string folder) => _folders.ContainsKey(folder) || _explicitFolders.ContainsKey(folder);
+
+    private void NotifySelectionChanged()
+    {
+        OnPropertiesChanged(nameof(SelectedCount), nameof(HasSelection), nameof(SelectedBytes), nameof(SelectionSummary));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    // ------------------------------------------------------------ index + rows
+
+    private void BuildFolderIndex()
+    {
+        _folders.Clear();
+        _explicitFolders.Clear();
+
+        foreach (var entry in Listing.Entries)
+        {
+            if (entry.IsDirectory)
+            {
+                _explicitFolders.TryAdd(entry.Path, entry);
+                continue;
+            }
+
+            var parts = entry.Path.Split('/');
+            for (var i = 1; i < parts.Length; i++)
+            {
+                var folder = string.Join('/', parts, 0, i);
+                if (!_folders.TryGetValue(folder, out var meta))
+                {
+                    meta = new FolderMeta();
+                    _folders[folder] = meta;
+                }
+                meta.Size += entry.Size;
+                meta.FileCount++;
+                meta.AnyEncrypted |= entry.IsEncrypted;
+                if (entry.Modified is { } modified && (meta.Latest is null || modified > meta.Latest)) meta.Latest = modified;
+                if (entry.PackedSize is { } packed)
+                {
+                    meta.PackedSum += packed;
+                    meta.AnyPacked = true;
+                }
+            }
+        }
+
+        foreach (var (path, entry) in _explicitFolders)
+        {
+            if (!_folders.ContainsKey(path))
+                _folders[path] = new FolderMeta { Latest = entry.Modified };
+        }
+    }
+
+    private void BuildBreadcrumbs()
+    {
+        var list = new List<BreadcrumbVm>
+        {
+            new()
+            {
+                Label = VisualHelpers.TrimMiddle(ArchiveFileName, 30),
+                Path = string.Empty,
+                IsLast = _currentFolder.Length == 0,
+                Command = new RelayCommand(() => NavigateTo(string.Empty)),
+            },
+        };
+
+        if (_currentFolder.Length > 0)
+        {
+            var parts = _currentFolder.Split('/');
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var path = string.Join('/', parts, 0, i + 1);
+                list.Add(new BreadcrumbVm
+                {
+                    Label = parts[i],
+                    Path = path,
+                    IsLast = i == parts.Length - 1,
+                    Command = new RelayCommand(() => NavigateTo(path)),
+                });
+            }
+        }
+
+        Breadcrumbs = list;
+    }
+
+    private void BuildRows()
+    {
+        var rows = new List<ArchiveRowVm>();
+        var query = _searchText.Trim();
+        bool Matches(string name) => query.Length == 0 || name.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+        // Direct child folders (explicit or virtual).
+        foreach (var folderPath in _folders.Keys)
+        {
+            if (!string.Equals(ParentOf(folderPath), _currentFolder, StringComparison.OrdinalIgnoreCase)) continue;
+            var name = folderPath[(folderPath.LastIndexOf('/') + 1)..];
+            if (!Matches(name)) continue;
+
+            var meta = _folders[folderPath];
+            _explicitFolders.TryGetValue(folderPath, out var entry);
+            rows.Add(new ArchiveRowVm
+            {
+                Name = name,
+                FullPath = folderPath,
+                RawPath = entry?.RawPath ?? folderPath.Replace('/', '\\'),
+                IsDirectory = true,
+                FileCount = meta.FileCount,
+                Size = meta.Size,
+                PackedSize = meta.AnyPacked ? meta.PackedSum : null,
+                Modified = entry?.Modified ?? meta.Latest,
+                IsEncrypted = meta.AnyEncrypted || entry?.IsEncrypted == true,
+            });
+        }
+
+        // Files directly inside the current folder.
+        foreach (var entry in Listing.Entries)
+        {
+            if (entry.IsDirectory) continue;
+            if (!string.Equals(ParentOf(entry.Path), _currentFolder, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!Matches(entry.Name)) continue;
+
+            rows.Add(new ArchiveRowVm
+            {
+                Name = entry.Name,
+                FullPath = entry.Path,
+                RawPath = entry.RawPath,
+                IsDirectory = false,
+                Size = entry.Size,
+                PackedSize = entry.PackedSize,
+                Modified = entry.Modified,
+                Crc = entry.Crc,
+                IsEncrypted = entry.IsEncrypted,
+            });
+        }
+
+        rows.Sort(CompareRows);
+        VisibleEntries = rows;
+    }
+
+    private int CompareRows(ArchiveRowVm a, ArchiveRowVm b)
+    {
+        if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
+
+        int result;
+        switch (SortColumn)
+        {
+            case "Size":
+                result = a.Size.CompareTo(b.Size);
+                break;
+            case "Packed":
+                result = (a.PackedSize ?? -1).CompareTo(b.PackedSize ?? -1);
+                break;
+            case "Ratio":
+                result = a.SavingsFraction.CompareTo(b.SavingsFraction);
+                break;
+            case "Modified":
+                result = (a.Modified ?? DateTime.MinValue).CompareTo(b.Modified ?? DateTime.MinValue);
+                break;
+            default:
+                result = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                break;
+        }
+
+        if (result == 0) result = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+        return SortAscending ? result : -result;
+    }
+
+    private void NotifyMeta()
+    {
+        OnPropertiesChanged(nameof(DisplayFormat), nameof(MetaLine), nameof(IsEncrypted), nameof(EncryptionLabel),
+            nameof(Listing), nameof(IsRootFolder), nameof(CanGoUp), nameof(EmptyTitle), nameof(EmptySubtitle));
+    }
+
+    // ------------------------------------------------------------ reload
+
+    public async Task ReloadAsync()
+    {
+        var password = Password;
+        while (true)
+        {
+            try
+            {
+                var listing = await _main.RunIndeterminateAsync("Refreshing archive", ArchiveFileName,
+                    ct => _main.ArchiveService.ListAsync(ArchivePath, password, ct));
+                Listing = listing;
+                BuildFolderIndex();
+                if (_currentFolder.Length > 0 && !FolderExists(_currentFolder))
+                {
+                    _currentFolder = string.Empty;
+                    OnPropertyChanged(nameof(CurrentFolder));
+                }
+                BuildBreadcrumbs();
+                BuildRows();
+                NotifyMeta();
+                _selected = [];
+                NotifySelectionChanged();
+                return;
+            }
+            catch (ArchivePasswordException)
+            {
+                var entered = _main.Dialogs.PromptPassword(ArchiveFileName, retry: password is not null);
+                if (entered is null) return;
+                password = entered;
+                Password = entered;
+                _passwordSupplied = true;
+            }
+            catch (WinZipException ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't refresh archive", ex.Message, MessageKind.Error);
+                return;
+            }
+            catch (Exception ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't refresh archive", ex.Message, MessageKind.Error);
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ open rows
+
+    public async Task OpenRowAsync(ArchiveRowVm? row)
+    {
+        if (row is null) return;
+        if (row.IsDirectory)
+        {
+            NavigateTo(row.FullPath);
+            return;
+        }
+        await OpenEntryAsync(row);
+    }
+
+    public async Task OpenSelectedAsync()
+    {
+        if (_selected.Count == 1) await OpenRowAsync(_selected[0]);
+    }
+
+    private async Task OpenEntryAsync(ArchiveRowVm row)
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "WinZip", "open", Guid.NewGuid().ToString("N"));
+        var password = Password;
+
+        while (true)
+        {
+            try
+            {
+                await _main.RunOperationAsync("Opening file", row.Name, indeterminate: false, canCancel: true,
+                    (ct, progress) => _main.ArchiveService.ExtractAsync(ArchivePath, tempRoot, new ExtractionOptions
+                    {
+                        Entries = [row.RawPath],
+                        Password = password,
+                        TotalBytes = row.Size,
+                        Overwrite = OverwriteMode.Overwrite,
+                    }, progress, ct));
+                break;
+            }
+            catch (ArchivePasswordException)
+            {
+                var entered = _main.Dialogs.PromptPassword(ArchiveFileName, retry: password is not null);
+                if (entered is null) return;
+                password = entered;
+                Password = entered;
+                _passwordSupplied = true;
+                OnPropertiesChanged(nameof(IsEncrypted), nameof(EncryptionLabel), nameof(MetaLine));
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (WinZipException ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't open file", ex.Message, MessageKind.Error);
+                return;
+            }
+            catch (Exception ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't open file", "Something went wrong while extracting this file.\n\n" + ex.Message, MessageKind.Error);
+                return;
+            }
+        }
+
+        var expected = Path.Combine(tempRoot, row.FullPath.Replace('/', Path.DirectorySeparatorChar));
+        var extracted = File.Exists(expected)
+            ? expected
+            : Directory.Exists(tempRoot) ? Directory.GetFiles(tempRoot, row.Name, SearchOption.AllDirectories).FirstOrDefault() : null;
+
+        if (extracted is null)
+        {
+            _main.Dialogs.ShowMessage("Couldn't open file", "The file was extracted, but it couldn't be found on disk.", MessageKind.Error);
+            return;
+        }
+
+        if (VisualHelpers.IsDangerousToOpen(extracted))
+        {
+            _main.Toast.Show(MessageKind.Warning, "Executable extracted safely",
+                $"{row.Name} was extracted to a temporary folder but wasn't launched automatically.",
+                "Show in folder", () => Services.ShellService.RevealInExplorer(extracted));
+            return;
+        }
+
+        Services.ShellService.OpenFile(extracted);
+    }
+
+    // ------------------------------------------------------------ extract
+
+    /// <summary>Opens the Extract dialog for the whole archive (also used by the "Extract with WinZip…" verb).</summary>
+    public Task BeginExtractAllAsync() => ExtractAllAsync();
+
+    private Task ExtractAllAsync() => ExtractAsync(entries: null, totalBytes: Listing.TotalSize, itemCount: Listing.FileCount, isSelection: false);
+
+    private Task ExtractSelectedAsync()
+    {
+        var rows = _selected.ToList();
+        if (rows.Count == 0) return Task.CompletedTask;
+        var entries = rows.Select(r => r.RawPath).ToList();
+        return ExtractAsync(entries, rows.Sum(r => r.Size), rows.Count, isSelection: true);
+    }
+
+    private async Task ExtractAsync(IReadOnlyList<string>? entries, long totalBytes, int itemCount, bool isSelection)
+    {
+        var archiveDirectory = Path.GetDirectoryName(ArchivePath) ?? string.Empty;
+        var defaultDestination = Path.Combine(archiveDirectory, ArchiveService.GetExtractFolderName(ArchivePath));
+        var request = new ExtractDialogRequest
+        {
+            ArchivePath = ArchivePath,
+            ArchiveName = ArchiveFileName,
+            DefaultDestination = defaultDestination,
+            DefaultOverwrite = ParseOverwrite(_main.Settings.OverwriteMode),
+            KnownPassword = Password,
+            IsEncrypted = IsEncrypted,
+            Entries = entries,
+            TotalBytes = totalBytes,
+            ItemCount = itemCount,
+            IsSelection = isSelection,
+        };
+
+        while (true)
+        {
+            var result = _main.Dialogs.PromptExtract(request);
+            if (result is null) return;
+
+            var password = string.IsNullOrEmpty(result.Password) ? null : result.Password;
+            try
+            {
+                var operation = await _main.RunOperationAsync(
+                    isSelection ? "Extracting selected items" : "Extracting archive",
+                    ArchiveFileName, indeterminate: false, canCancel: true,
+                    (ct, progress) => _main.ArchiveService.ExtractAsync(ArchivePath, result.Destination, new ExtractionOptions
+                    {
+                        Overwrite = result.Overwrite,
+                        Password = password,
+                        Entries = entries,
+                        TotalBytes = totalBytes,
+                    }, progress, ct));
+
+                if (password is not null)
+                {
+                    Password = password;
+                    _passwordSupplied = true;
+                    OnPropertiesChanged(nameof(IsEncrypted), nameof(EncryptionLabel), nameof(MetaLine));
+                }
+
+                var where = VisualHelpers.TrimMiddle(result.Destination, 48);
+                var summary = isSelection
+                    ? $"Extracted {Formatting.FormatCount(itemCount, "item")} to {where}"
+                    : $"Extracted {Formatting.FormatCount(Listing.FileCount, "file")} to {where}";
+
+                if (operation?.HasWarnings == true)
+                    _main.Toast.Show(MessageKind.Warning, "Extraction finished with warnings", operation.Message ?? summary,
+                        "Open folder", () => Services.ShellService.OpenFolder(result.Destination));
+                else
+                    _main.Toast.Show(MessageKind.Success, "Extraction complete", summary,
+                        "Open folder", () => Services.ShellService.OpenFolder(result.Destination));
+
+                if (result.OpenFolderAfter) Services.ShellService.OpenFolder(result.Destination);
+                return;
+            }
+            catch (ArchivePasswordException)
+            {
+                request = request with
+                {
+                    KnownPassword = null,
+                    ErrorMessage = password is null
+                        ? "This archive is encrypted. Enter its password to extract."
+                        : "That password didn't work. Please try again.",
+                };
+            }
+            catch (OperationCanceledException)
+            {
+                _main.Toast.Show(MessageKind.Info, "Extraction canceled", "Some files may have been partially extracted.");
+                return;
+            }
+            catch (WinZipException ex)
+            {
+                _main.Dialogs.ShowMessage("Extraction failed", ex.Message, MessageKind.Error);
+                return;
+            }
+            catch (Exception ex)
+            {
+                _main.Dialogs.ShowMessage("Extraction failed", "Something went wrong during extraction.\n\n" + ex.Message, MessageKind.Error);
+                return;
+            }
+        }
+    }
+
+    public static OverwriteMode ParseOverwrite(string? value) => value switch
+    {
+        "skip" => OverwriteMode.Skip,
+        "rename" => OverwriteMode.AutoRename,
+        _ => OverwriteMode.Overwrite,
+    };
+
+    // ------------------------------------------------------------ test
+
+    private async Task TestAsync()
+    {
+        var password = Password;
+        while (true)
+        {
+            try
+            {
+                var result = await _main.RunOperationAsync("Testing archive", ArchiveFileName, indeterminate: false, canCancel: true,
+                    (ct, progress) => _main.ArchiveService.TestAsync(ArchivePath, password, progress, ct));
+
+                if (password is not null && Password is null)
+                {
+                    Password = password;
+                    _passwordSupplied = true;
+                    OnPropertiesChanged(nameof(IsEncrypted), nameof(EncryptionLabel), nameof(MetaLine));
+                }
+
+                if (result?.HasWarnings == true)
+                    _main.Toast.Show(MessageKind.Warning, "Archive tested with warnings", result.Message ?? "Some items could not be verified.");
+                else
+                    _main.Toast.Show(MessageKind.Success, "Archive is healthy", $"{Formatting.FormatCount(Listing.FileCount, "file")} verified  •  no errors found");
+                return;
+            }
+            catch (ArchivePasswordException)
+            {
+                var entered = _main.Dialogs.PromptPassword(ArchiveFileName, retry: password is not null);
+                if (entered is null) return;
+                password = entered;
+            }
+            catch (OperationCanceledException)
+            {
+                _main.Toast.Show(MessageKind.Info, "Test canceled", ArchiveFileName);
+                return;
+            }
+            catch (WinZipException ex)
+            {
+                _main.Dialogs.ShowMessage("Test failed", ex.Message, MessageKind.Error);
+                return;
+            }
+            catch (Exception ex)
+            {
+                _main.Dialogs.ShowMessage("Test failed", ex.Message, MessageKind.Error);
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ add / delete
+
+    private async Task AddFilesAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Add files to archive",
+            Filter = "All files (*.*)|*.*",
+            Multiselect = true,
+            CheckFileExists = true,
+        };
+        if (dialog.ShowDialog() == true) await AddPathsAsync(dialog.FileNames);
+    }
+
+    private async Task AddFolderAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = "Add folder to archive",
+            Multiselect = true,
+        };
+        if (dialog.ShowDialog() == true) await AddPathsAsync(dialog.FolderNames);
+    }
+
+    private async Task AddPathsAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0) return;
+        var password = Password;
+
+        while (true)
+        {
+            try
+            {
+                var result = await _main.RunOperationAsync("Adding to archive", ArchiveFileName, indeterminate: false, canCancel: true,
+                    (ct, progress) => _main.ArchiveService.AddToArchiveAsync(ArchivePath, paths, password, progress, ct));
+
+                _main.Toast.Show(result?.HasWarnings == true ? MessageKind.Warning : MessageKind.Success,
+                    "Items added", $"{Formatting.FormatCount(paths.Count, "item")} added to {ArchiveFileName}");
+                await ReloadAsync();
+                return;
+            }
+            catch (ArchivePasswordException)
+            {
+                var entered = _main.Dialogs.PromptPassword(ArchiveFileName, retry: password is not null);
+                if (entered is null) return;
+                password = entered;
+                Password = entered;
+                _passwordSupplied = true;
+            }
+            catch (OperationCanceledException)
+            {
+                _main.Toast.Show(MessageKind.Info, "Adding items canceled", ArchiveFileName);
+                await ReloadAsync();
+                return;
+            }
+            catch (WinZipException ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't add items", ex.Message, MessageKind.Error);
+                await ReloadAsync();
+                return;
+            }
+            catch (Exception ex)
+            {
+                _main.Dialogs.ShowMessage("Couldn't add items", ex.Message, MessageKind.Error);
+                return;
+            }
+        }
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        if (_selected.Count == 0) return;
+        var selectedRows = _selected.ToList();
+        var entries = ExpandEntriesForDelete(selectedRows);
+        if (entries.Count == 0) return;
+
+        if (_main.Settings.ConfirmDelete)
+        {
+            var confirmed = _main.Dialogs.Confirm(
+                "Remove items from archive?",
+                $"Remove {Formatting.FormatCount(selectedRows.Count, "selected item")} from '{ArchiveFileName}'?",
+                "Remove", danger: true,
+                detail: "The selected files and folders will be permanently deleted from the archive. This can't be undone.");
+            if (!confirmed) return;
+        }
+
+        try
+        {
+            var password = Password;
+            await _main.RunOperationAsync("Removing items", ArchiveFileName, indeterminate: true, canCancel: false,
+                (ct, progress) => _main.ArchiveService.DeleteFromArchiveAsync(ArchivePath, entries, password, progress, ct));
+
+            _main.Toast.Show(MessageKind.Success, "Items removed",
+                $"Removed {Formatting.FormatCount(selectedRows.Count, "item")} from {ArchiveFileName}");
+            await ReloadAsync();
+        }
+        catch (ArchivePasswordException)
+        {
+            var entered = _main.Dialogs.PromptPassword(ArchiveFileName, retry: Password is not null);
+            if (entered is null) return;
+            Password = entered;
+            _passwordSupplied = true;
+            await DeleteSelectedAsync();
+        }
+        catch (WinZipException ex)
+        {
+            _main.Dialogs.ShowMessage("Couldn't remove items", ex.Message, MessageKind.Error);
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _main.Dialogs.ShowMessage("Couldn't remove items", ex.Message, MessageKind.Error);
+        }
+    }
+
+    private List<string> ExpandEntriesForDelete(IReadOnlyList<ArchiveRowVm> rows)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+        {
+            if (!string.IsNullOrEmpty(row.RawPath)) set.Add(row.RawPath);
+            if (!row.IsDirectory) continue;
+
+            var prefix = row.FullPath + "/";
+            foreach (var entry in Listing.Entries)
+            {
+                if (entry.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    set.Add(entry.RawPath);
+            }
+        }
+        return set.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+    }
+
+    // ------------------------------------------------------------ copy path
+
+    private void CopyPath()
+    {
+        if (_selected.Count == 0) return;
+        var text = string.Join(Environment.NewLine, _selected.Select(r => r.FullPath));
+        try
+        {
+            System.Windows.Clipboard.SetText(text);
+            var detail = _selected.Count == 1 ? _selected[0].FullPath : $"{_selected.Count} paths copied to the clipboard";
+            _main.Toast.Show(MessageKind.Info, "Path copied", VisualHelpers.TrimMiddle(detail, 70));
+        }
+        catch (Exception ex)
+        {
+            _main.Toast.Show(MessageKind.Error, "Couldn't copy path", ex.Message);
+        }
+    }
+}

@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Window backdrop -->
+    <SolidColorBrush x:Key="BgWindow" Color="#F2F5FB"/>
+    <RadialGradientBrush x:Key="GlowA" Center="0.12,0" GradientOrigin="0.12,0" RadiusX="0.85" RadiusY="0.9">
+        <GradientStop Color="#3D6B8CFF" Offset="0"/>
+        <GradientStop Color="#146B8CFF" Offset="0.55"/>
+        <GradientStop Color="#006B8CFF" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowB" Center="0.95,1" GradientOrigin="0.95,1" RadiusX="0.8" RadiusY="0.9">
+        <GradientStop Color="#38B58CFF" Offset="0"/>
+        <GradientStop Color="#10B58CFF" Offset="0.55"/>
+        <GradientStop Color="#00B58CFF" Offset="1"/>
+    </RadialGradientBrush>
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="BgSidebar" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BgSurface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BgSurface2" Color="#F4F7FD"/>
+    <SolidColorBrush x:Key="BgCardHover" Color="#F8FAFF"/>
+    <SolidColorBrush x:Key="BgInput" Color="#F5F7FC"/>
+    <SolidColorBrush x:Key="BgPopup" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DropZoneBg" Color="#070F172A"/>
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="BorderSubtle" Color="#E1E7F1"/>
+    <SolidColorBrush x:Key="BorderStrong" Color="#C9D3E4"/>
+    <SolidColorBrush x:Key="BorderAccent" Color="#A64F63E8"/>
+    <SolidColorBrush x:Key="BorderInput" Color="#D8E0EE"/>
+    <SolidColorBrush x:Key="BorderInputHover" Color="#B4C0D8"/>
+    <SolidColorBrush x:Key="HeroBorder" Color="#664F63E8"/>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#0F172A"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#52607A"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#8793AA"/>
+    <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextDisabled" Color="#AAB4C8"/>
+
+    <!-- Accent -->
+    <SolidColorBrush x:Key="Accent" Color="#4F63E8"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#3E52D8"/>
+    <SolidColorBrush x:Key="Accent2" Color="#7C4DE8"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#1F4F63E8"/>
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4C78FF" Offset="0"/>
+        <GradientStop Color="#6E5CFF" Offset="0.5"/>
+        <GradientStop Color="#9E55F7" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradientHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#5D86FF" Offset="0"/>
+        <GradientStop Color="#7E6EFF" Offset="0.5"/>
+        <GradientStop Color="#AD68FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DangerGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EE5674" Offset="0"/>
+        <GradientStop Color="#D63556" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DangerGradientHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F76A86" Offset="0"/>
+        <GradientStop Color="#E24767" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E7EEFF" Offset="0"/>
+        <GradientStop Color="#EFE9FF" Offset="0.5"/>
+        <GradientStop Color="#FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Interaction -->
+    <SolidColorBrush x:Key="HoverOverlay" Color="#0C0F172A"/>
+    <SolidColorBrush x:Key="PressedOverlay" Color="#160F172A"/>
+    <SolidColorBrush x:Key="SubtleFill" Color="#080F172A"/>
+    <SolidColorBrush x:Key="RowHover" Color="#F2F5FC"/>
+    <SolidColorBrush x:Key="SelectedRow" Color="#E3EAFF"/>
+    <SolidColorBrush x:Key="SelectedRowHover" Color="#D8E1FF"/>
+    <SolidColorBrush x:Key="TitleButtonHover" Color="#0D0F172A"/>
+    <SolidColorBrush x:Key="TitleButtonPressed" Color="#1A0F172A"/>
+    <SolidColorBrush x:Key="CloseHover" Color="#E81123"/>
+    <SolidColorBrush x:Key="ClosePressed" Color="#C50F1F"/>
+    <SolidColorBrush x:Key="OverlayBackdrop" Color="#B8F2F5FB"/>
+    <SolidColorBrush x:Key="ToastBackground" Color="#FFFFFF"/>
+
+    <!-- Semantic -->
+    <SolidColorBrush x:Key="Success" Color="#0E9F6E"/>
+    <SolidColorBrush x:Key="SuccessSoft" Color="#1F0E9F6E"/>
+    <SolidColorBrush x:Key="Warning" Color="#C2740A"/>
+    <SolidColorBrush x:Key="WarningSoft" Color="#26F59E0B"/>
+    <SolidColorBrush x:Key="Danger" Color="#DC3556"/>
+    <SolidColorBrush x:Key="DangerSoft" Color="#1FDC3556"/>
+
+    <!-- Scrollbars / segments / switches -->
+    <SolidColorBrush x:Key="ScrollThumb" Color="#470F172A"/>
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#700F172A"/>
+    <SolidColorBrush x:Key="SegmentBg" Color="#0D0F172A"/>
+    <SolidColorBrush x:Key="SegmentSelected" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SegmentSelectedText" Color="#3F53D9"/>
+    <SolidColorBrush x:Key="SwitchOff" Color="#C9D2E3"/>
+    <SolidColorBrush x:Key="SwitchThumb" Color="#FFFFFF"/>
+
+    <!-- Soft icon backgrounds -->
+    <SolidColorBrush x:Key="SoftBlue" Color="#263B82F6"/>
+    <SolidColorBrush x:Key="SoftViolet" Color="#268B5CF6"/>
+    <SolidColorBrush x:Key="SoftTeal" Color="#2614B8A6"/>
+    <SolidColorBrush x:Key="SoftAmber" Color="#26F59E0B"/>
+    <SolidColorBrush x:Key="SoftPink" Color="#26EC4899"/>
+    <SolidColorBrush x:Key="SoftIndigo" Color="#266366F1"/>
+    <SolidColorBrush x:Key="SoftSlate" Color="#2664748B"/>
+</ResourceDictionary>

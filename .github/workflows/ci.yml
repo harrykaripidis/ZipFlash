@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      # Core tests use this if set; otherwise they walk up to tools\7zip\7z.exe.
+      WINZIP_7Z: '${{ github.workspace }}\tools\7zip\7z.exe'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test Core
+        run: dotnet test tests/WinZip.Core.Tests/WinZip.Core.Tests.csproj -c Release --nologo
+
+      - name: Build app
+        run: dotnet build src/WinZip.App/WinZip.App.csproj -c Release --nologo
