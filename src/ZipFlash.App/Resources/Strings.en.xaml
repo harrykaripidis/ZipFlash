@@ -1,0 +1,570 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ============================================================ Common -->
+    <sys:String x:Key="L.Common.Cancel">Cancel</sys:String>
+    <sys:String x:Key="L.Common.Close">Close</sys:String>
+    <sys:String x:Key="L.Common.CloseDialog">Close dialog</sys:String>
+    <sys:String x:Key="L.Common.Ok">OK</sys:String>
+    <sys:String x:Key="L.Common.ConfirmAction">Confirm action</sys:String>
+    <sys:String x:Key="L.Common.Remove">Remove</sys:String>
+    <sys:String x:Key="L.Common.Replace">Replace</sys:String>
+    <sys:String x:Key="L.Common.OpenFolder">Open folder</sys:String>
+    <sys:String x:Key="L.Common.ShowInFolder">Show in folder</sys:String>
+    <sys:String x:Key="L.Common.EmptyFolder">Empty</sys:String>
+    <sys:String x:Key="L.Common.PasswordLabel">PASSWORD</sys:String>
+    <sys:String x:Key="L.Common.PasswordAutomation">Password</sys:String>
+    <sys:String x:Key="L.Common.ArchiveEngine">Archive engine</sys:String>
+
+    <!-- ============================================================ Dialogs (file pickers) -->
+    <sys:String x:Key="L.Dialog.AddFilesTitle">Add files to archive</sys:String>
+    <sys:String x:Key="L.Dialog.AddFolderTitle">Add folder to archive</sys:String>
+    <sys:String x:Key="L.Dialog.ChooseOutputFolder">Choose output folder</sys:String>
+    <sys:String x:Key="L.Dialog.ChooseDestinationFolder">Choose destination folder</sys:String>
+    <sys:String x:Key="L.Dialog.FilterAllFiles">All files (*.*)|*.*</sys:String>
+
+    <!-- ============================================================ Relative time -->
+    <sys:String x:Key="L.Time.JustNow">just now</sys:String>
+    <sys:String x:Key="L.Time.MinutesAgo">&#123;0} min ago</sys:String>
+    <sys:String x:Key="L.Time.HoursAgo">&#123;0} hr ago</sys:String>
+    <sys:String x:Key="L.Time.Yesterday">yesterday</sys:String>
+    <sys:String x:Key="L.Time.DaysAgo">&#123;0} days ago</sys:String>
+    <sys:String x:Key="L.Time.MonthsAgo">&#123;0} mo ago</sys:String>
+    <sys:String x:Key="L.Time.YearsAgo">&#123;0} yr ago</sys:String>
+
+    <!-- ============================================================ Counts (One / Many; optional variant like "Gen") -->
+    <sys:String x:Key="L.Count.File.One">1 file</sys:String>
+    <sys:String x:Key="L.Count.File.Many">&#123;0} files</sys:String>
+    <sys:String x:Key="L.Count.Folder.One">1 folder</sys:String>
+    <sys:String x:Key="L.Count.Folder.Many">&#123;0} folders</sys:String>
+    <sys:String x:Key="L.Count.Item.One">1 item</sys:String>
+    <sys:String x:Key="L.Count.Item.Many">&#123;0} items</sys:String>
+    <sys:String x:Key="L.Count.Selected.One">1 selected</sys:String>
+    <sys:String x:Key="L.Count.Selected.Many">&#123;0} selected</sys:String>
+    <sys:String x:Key="L.Count.SelectedItem.One">1 selected item</sys:String>
+    <sys:String x:Key="L.Count.SelectedItem.Many">&#123;0} selected items</sys:String>
+    <sys:String x:Key="L.Count.Path.One">1 path copied to the clipboard</sys:String>
+    <sys:String x:Key="L.Count.Path.Many">&#123;0} paths copied to the clipboard</sys:String>
+
+    <!-- ============================================================ Main window: title bar, nav, toast -->
+    <sys:String x:Key="L.TitleBar.ToggleTheme">Toggle theme</sys:String>
+    <sys:String x:Key="L.TitleBar.Minimize">Minimize</sys:String>
+    <sys:String x:Key="L.TitleBar.Maximize">Maximize</sys:String>
+    <sys:String x:Key="L.TitleBar.RestoreDown">Restore down</sys:String>
+    <sys:String x:Key="L.TitleBar.Close">Close</sys:String>
+    <sys:String x:Key="L.Toast.Dismiss">Dismiss</sys:String>
+    <sys:String x:Key="L.Toast.DismissNotification">Dismiss notification</sys:String>
+
+    <sys:String x:Key="L.Nav.Workspace">WORKSPACE</sys:String>
+    <sys:String x:Key="L.Nav.Home">Home</sys:String>
+    <sys:String x:Key="L.Nav.NewArchive">New archive</sys:String>
+    <sys:String x:Key="L.Nav.Formats">Formats</sys:String>
+    <sys:String x:Key="L.Nav.Recent">RECENT</sys:String>
+    <sys:String x:Key="L.Nav.RecentEmpty">Archives you open or create will appear here.</sys:String>
+    <sys:String x:Key="L.Nav.Settings">Settings</sys:String>
+    <sys:String x:Key="L.Nav.About">About</sys:String>
+    <sys:String x:Key="L.Nav.OpenSourceMit">Open source  •  MIT License</sys:String>
+
+    <!-- ============================================================ Home -->
+    <sys:String x:Key="L.Home.GreetingMorning">Good morning</sys:String>
+    <sys:String x:Key="L.Home.GreetingAfternoon">Good afternoon</sys:String>
+    <sys:String x:Key="L.Home.GreetingEvening">Good evening</sys:String>
+    <sys:String x:Key="L.Home.WelcomeLine">&#123;0} — welcome to ZipFlash</sys:String>
+    <sys:String x:Key="L.Home.Tagline">Compress, extract and explore archives at lightning speed.</sys:String>
+    <sys:String x:Key="L.Home.HeroTitle">Drop files or archives here</sys:String>
+    <sys:String x:Key="L.Home.HeroSubtitle">Archives open instantly. Anything else becomes a new archive.</sys:String>
+    <sys:String x:Key="L.Home.OpenArchive">Open archive</sys:String>
+    <sys:String x:Key="L.Home.FormatChipMore">40+ formats</sys:String>
+    <sys:String x:Key="L.Home.Feature1.Title">Blazing fast</sys:String>
+    <sys:String x:Key="L.Home.Feature1.Desc">Multi-threaded 7-Zip compression that uses every CPU core, with live speed, ETA and instant cancel.</sys:String>
+    <sys:String x:Key="L.Home.Feature2.Title">40+ formats</sys:String>
+    <sys:String x:Key="L.Home.Feature2.Desc">Create 7Z, ZIP, TAR.GZ and more. Open RAR, ISO, WIM, DMG, APK, MSI and dozens of other formats.</sys:String>
+    <sys:String x:Key="L.Home.Feature3.Title">Private by design</sys:String>
+    <sys:String x:Key="L.Home.Feature3.Desc">AES-256 encryption with optional file-name protection, zero telemetry and fully open-source code.</sys:String>
+    <sys:String x:Key="L.Home.RecentArchives">Recent archives</sys:String>
+    <sys:String x:Key="L.Home.BrowseFormats">Browse all formats</sys:String>
+    <sys:String x:Key="L.Home.OpenRecentAutomation">Open recent archive {0}</sys:String>
+    <sys:String x:Key="L.Home.RemoveRecent">Remove from recent list</sys:String>
+    <sys:String x:Key="L.Home.EmptyRecent">Nothing here yet — open or create an archive and it will show up in this list.</sys:String>
+
+    <!-- ============================================================ Archive browser -->
+    <sys:String x:Key="L.Archive.BackToHome">Back to Home</sys:String>
+    <sys:String x:Key="L.Archive.EncryptedTooltip">This archive contains encrypted data</sys:String>
+    <sys:String x:Key="L.Archive.Encrypted">Encrypted</sys:String>
+    <sys:String x:Key="L.Archive.ShowInExplorerTooltip">Show the archive file in File Explorer</sys:String>
+    <sys:String x:Key="L.Archive.ShowInExplorerAutomation">Show archive in File Explorer</sys:String>
+    <sys:String x:Key="L.Archive.TestTooltip">Test the archive for errors</sys:String>
+    <sys:String x:Key="L.Archive.Test">Test</sys:String>
+    <sys:String x:Key="L.Archive.TestAutomation">Test archive</sys:String>
+    <sys:String x:Key="L.Archive.ExtractAllTooltip">Extract all files in this archive</sys:String>
+    <sys:String x:Key="L.Archive.ExtractAll">Extract all</sys:String>
+    <sys:String x:Key="L.Archive.AddTooltip">Add files to this archive</sys:String>
+    <sys:String x:Key="L.Archive.Add">Add</sys:String>
+    <sys:String x:Key="L.Archive.AddAutomation">Add files to archive</sys:String>
+    <sys:String x:Key="L.Archive.RemoveSelectedTooltip">Remove selected items from the archive (Del)</sys:String>
+    <sys:String x:Key="L.Archive.RemoveSelectedAutomation">Remove selected items from archive</sys:String>
+    <sys:String x:Key="L.Archive.RefreshTooltip">Refresh (F5)</sys:String>
+    <sys:String x:Key="L.Archive.RefreshAutomation">Refresh archive</sys:String>
+    <sys:String x:Key="L.Archive.FilterAutomation">Filter items in current folder</sys:String>
+    <sys:String x:Key="L.Archive.FilterPlaceholder">Filter in folder…</sys:String>
+    <sys:String x:Key="L.Archive.ContentsAutomation">Archive contents</sys:String>
+    <sys:String x:Key="L.Archive.MenuOpen">Open</sys:String>
+    <sys:String x:Key="L.Archive.MenuExtractSelected">Extract selected…</sys:String>
+    <sys:String x:Key="L.Archive.MenuCopyPath">Copy path in archive</sys:String>
+    <sys:String x:Key="L.Archive.MenuRemove">Remove from archive</sys:String>
+    <sys:String x:Key="L.Archive.Column.Name">Name</sys:String>
+    <sys:String x:Key="L.Archive.Column.Size">Size</sys:String>
+    <sys:String x:Key="L.Archive.Column.Packed">Packed</sys:String>
+    <sys:String x:Key="L.Archive.Column.Saved">Saved</sys:String>
+    <sys:String x:Key="L.Archive.Column.Modified">Modified</sys:String>
+    <sys:String x:Key="L.Archive.FooterHint">Double-click to open  •  Right-click for more actions</sys:String>
+
+    <sys:String x:Key="L.Archive.MetaFormat">&#123;0} archive</sys:String>
+    <sys:String x:Key="L.Archive.MetaSmaller">&#123;0}% smaller</sys:String>
+    <sys:String x:Key="L.Archive.EmptyNoMatches">No matches in this folder</sys:String>
+    <sys:String x:Key="L.Archive.EmptyFolder">This folder is empty</sys:String>
+    <sys:String x:Key="L.Archive.EmptyNoMatchesSubtitle">Nothing here matches "{0}".</sys:String>
+    <sys:String x:Key="L.Archive.EmptyArchiveSubtitle">The archive doesn't contain any files.</sys:String>
+    <sys:String x:Key="L.Archive.EmptyFolderSubtitle">Nothing to show in this folder.</sys:String>
+
+    <sys:String x:Key="L.Archive.TaskRefreshing">Refreshing archive</sys:String>
+    <sys:String x:Key="L.Archive.ErrorRefreshTitle">Couldn't refresh archive</sys:String>
+    <sys:String x:Key="L.Archive.TaskOpeningFile">Opening file</sys:String>
+    <sys:String x:Key="L.Archive.ErrorOpenFileTitle">Couldn't open file</sys:String>
+    <sys:String x:Key="L.Archive.ErrorOpenFileDetail" xml:space="preserve">Something went wrong while extracting this file.
+
+{0}</sys:String>
+    <sys:String x:Key="L.Archive.ErrorExtractedNotFound">The file was extracted, but it couldn't be found on disk.</sys:String>
+    <sys:String x:Key="L.Archive.ToastExecutableTitle">Executable extracted safely</sys:String>
+    <sys:String x:Key="L.Archive.ToastExecutableDetail">&#123;0} was extracted to a temporary folder but wasn't launched automatically.</sys:String>
+    <sys:String x:Key="L.Archive.TaskExtractingSelected">Extracting selected items</sys:String>
+    <sys:String x:Key="L.Archive.TaskExtractingArchive">Extracting archive</sys:String>
+    <sys:String x:Key="L.Archive.ExtractSummary">Extracted {0} to {1}</sys:String>
+    <sys:String x:Key="L.Archive.ToastExtractWarningsTitle">Extraction finished with warnings</sys:String>
+    <sys:String x:Key="L.Archive.ToastExtractCompleteTitle">Extraction complete</sys:String>
+    <sys:String x:Key="L.Archive.ExtractNeedPassword">This archive is encrypted. Enter its password to extract.</sys:String>
+    <sys:String x:Key="L.Archive.ExtractWrongPassword">That password didn't work. Please try again.</sys:String>
+    <sys:String x:Key="L.Archive.ToastExtractCanceledTitle">Extraction canceled</sys:String>
+    <sys:String x:Key="L.Archive.ToastExtractCanceledDetail">Some files may have been partially extracted.</sys:String>
+    <sys:String x:Key="L.Archive.ErrorExtractFailedTitle">Extraction failed</sys:String>
+    <sys:String x:Key="L.Archive.ErrorExtractFailedDetail" xml:space="preserve">Something went wrong during extraction.
+
+{0}</sys:String>
+    <sys:String x:Key="L.Archive.TaskTesting">Testing archive</sys:String>
+    <sys:String x:Key="L.Archive.ToastTestWarningsTitle">Archive tested with warnings</sys:String>
+    <sys:String x:Key="L.Archive.ToastTestWarningsDetail">Some items could not be verified.</sys:String>
+    <sys:String x:Key="L.Archive.ToastHealthyTitle">Archive is healthy</sys:String>
+    <sys:String x:Key="L.Archive.ToastHealthyDetail">&#123;0} verified  •  no errors found</sys:String>
+    <sys:String x:Key="L.Archive.ToastTestCanceledTitle">Test canceled</sys:String>
+    <sys:String x:Key="L.Archive.ErrorTestFailedTitle">Test failed</sys:String>
+    <sys:String x:Key="L.Archive.TaskAdding">Adding to archive</sys:String>
+    <sys:String x:Key="L.Archive.ToastAddedTitle">Items added</sys:String>
+    <sys:String x:Key="L.Archive.ToastAddedDetail">&#123;0} added to {1}</sys:String>
+    <sys:String x:Key="L.Archive.ToastAddCanceledTitle">Adding items canceled</sys:String>
+    <sys:String x:Key="L.Archive.ErrorAddFailedTitle">Couldn't add items</sys:String>
+    <sys:String x:Key="L.Archive.ConfirmDeleteTitle">Remove items from archive?</sys:String>
+    <sys:String x:Key="L.Archive.ConfirmDeleteMessage">Remove {0} from '{1}'?</sys:String>
+    <sys:String x:Key="L.Archive.ConfirmDeleteDetail">The selected files and folders will be permanently deleted from the archive. This can't be undone.</sys:String>
+    <sys:String x:Key="L.Archive.TaskRemoving">Removing items</sys:String>
+    <sys:String x:Key="L.Archive.ToastRemovedTitle">Items removed</sys:String>
+    <sys:String x:Key="L.Archive.ToastRemovedDetail">Removed {0} from {1}</sys:String>
+    <sys:String x:Key="L.Archive.ErrorRemoveFailedTitle">Couldn't remove items</sys:String>
+    <sys:String x:Key="L.Archive.ToastPathCopiedTitle">Path copied</sys:String>
+    <sys:String x:Key="L.Archive.ToastCopyPathFailedTitle">Couldn't copy path</sys:String>
+
+    <!-- ============================================================ New archive (Create) -->
+    <sys:String x:Key="L.Create.Title">New archive</sys:String>
+    <sys:String x:Key="L.Create.Subtitle">Add files, pick a format and let ZipFlash do the heavy lifting.</sys:String>
+    <sys:String x:Key="L.Create.FilesToCompress">Files to compress</sys:String>
+    <sys:String x:Key="L.Create.AddFiles">Add files</sys:String>
+    <sys:String x:Key="L.Create.AddFolder">Add folder</sys:String>
+    <sys:String x:Key="L.Create.RemoveAutomation">Remove {0}</sys:String>
+    <sys:String x:Key="L.Create.DropZone">Drop zone</sys:String>
+    <sys:String x:Key="L.Create.DropTitle">Drag files and folders here</sys:String>
+    <sys:String x:Key="L.Create.DropSubtitle">or add them with the buttons above. Folders keep their structure inside the archive.</sys:String>
+    <sys:String x:Key="L.Create.Tip">Tip: you can drop more files anywhere on this page.</sys:String>
+    <sys:String x:Key="L.Create.ClearAll">Clear all</sys:String>
+    <sys:String x:Key="L.Create.SectionArchive">ARCHIVE</sys:String>
+    <sys:String x:Key="L.Create.ArchiveFormatAutomation">Archive format</sys:String>
+    <sys:String x:Key="L.Create.SectionArchiveName">ARCHIVE NAME</sys:String>
+    <sys:String x:Key="L.Create.ArchiveNameAutomation">Archive name</sys:String>
+    <sys:String x:Key="L.Create.SectionSaveTo">SAVE TO</sys:String>
+    <sys:String x:Key="L.Create.SaveToAutomation">Save to folder</sys:String>
+    <sys:String x:Key="L.Create.Browse">Browse</sys:String>
+    <sys:String x:Key="L.Create.BrowseAutomation">Browse output folder</sys:String>
+    <sys:String x:Key="L.Create.SectionCompressionLevel">COMPRESSION LEVEL</sys:String>
+    <sys:String x:Key="L.Create.LevelAutomation">Compression level {0}</sys:String>
+    <sys:String x:Key="L.Create.SectionEncryption">ENCRYPTION</sys:String>
+    <sys:String x:Key="L.Create.PasswordAutomation">Archive password</sys:String>
+    <sys:String x:Key="L.Create.PasswordPlaceholder">Password (optional)</sys:String>
+    <sys:String x:Key="L.Create.EncryptFileNames">Encrypt file names too</sys:String>
+    <sys:String x:Key="L.Create.EncryptFileNamesAutomation">Encrypt file names</sys:String>
+    <sys:String x:Key="L.Create.CreateArchive">Create archive</sys:String>
+    <sys:String x:Key="L.Create.FolderSize">&#123;0} folder</sys:String>
+    <sys:String x:Key="L.Create.NothingQueued">Nothing queued yet</sys:String>
+    <sys:String x:Key="L.Create.ChooseOutput">Choose where to save the archive</sys:String>
+    <sys:String x:Key="L.Create.EncryptionUnsupported">&#123;0} doesn't support passwords. Choose 7Z or ZIP to encrypt your files.</sys:String>
+    <sys:String x:Key="L.Create.EncryptionHeader">AES-256 encryption. Optionally encrypt file names as well.</sys:String>
+    <sys:String x:Key="L.Create.EncryptionContent">AES-256 encryption for file contents. ZIP file names stay visible.</sys:String>
+    <sys:String x:Key="L.Create.ValidationNoFormat">Choose an archive format.</sys:String>
+    <sys:String x:Key="L.Create.ValidationSingleFile">&#123;0} can only compress a single file. Choose {1} for folders or multiple files.</sys:String>
+    <sys:String x:Key="L.Create.ValidationEnterName">Enter a name for the archive.</sys:String>
+    <sys:String x:Key="L.Create.ValidationInvalidName">The archive name contains characters that aren't allowed.</sys:String>
+    <sys:String x:Key="L.Create.ValidationFolderExists">A folder with the archive name already exists there.</sys:String>
+    <sys:String x:Key="L.Create.ValidationNotFullPath">The output folder must be a full path.</sys:String>
+    <sys:String x:Key="L.Create.ValidationInvalidFolder">The output folder isn't valid.</sys:String>
+    <sys:String x:Key="L.Create.ConfirmReplaceTitle">Replace existing archive?</sys:String>
+    <sys:String x:Key="L.Create.ConfirmReplaceMessage">'{0}' already exists in this folder.</sys:String>
+    <sys:String x:Key="L.Create.TaskCreating">Creating archive</sys:String>
+    <sys:String x:Key="L.Create.ToastCreatedWarningsTitle">Archive created with warnings</sys:String>
+    <sys:String x:Key="L.Create.ToastCreatedTitle">Archive created</sys:String>
+    <sys:String x:Key="L.Create.ToastCanceledTitle">Archive creation canceled</sys:String>
+    <sys:String x:Key="L.Create.ErrorTitle">Couldn't create archive</sys:String>
+    <sys:String x:Key="L.Create.ErrorDetail" xml:space="preserve">Something went wrong while creating the archive.
+
+{0}</sys:String>
+
+    <!-- ============================================================ Compression levels -->
+    <sys:String x:Key="L.Level.Store">Store</sys:String>
+    <sys:String x:Key="L.Level.StoreHint">No compression. Instant, largest output.</sys:String>
+    <sys:String x:Key="L.Level.Fastest">Fastest</sys:String>
+    <sys:String x:Key="L.Level.FastestHint">Fastest compression for quick sharing.</sys:String>
+    <sys:String x:Key="L.Level.Fast">Fast</sys:String>
+    <sys:String x:Key="L.Level.FastHint">Quick compression with decent savings.</sys:String>
+    <sys:String x:Key="L.Level.Normal">Normal</sys:String>
+    <sys:String x:Key="L.Level.NormalHint">Balanced compression — recommended for most files.</sys:String>
+    <sys:String x:Key="L.Level.Maximum">Maximum</sys:String>
+    <sys:String x:Key="L.Level.MaximumHint">Smaller archives at the cost of speed.</sys:String>
+    <sys:String x:Key="L.Level.Ultra">Ultra</sys:String>
+    <sys:String x:Key="L.Level.UltraHint">Smallest possible archives. Best for long-term storage.</sys:String>
+    <sys:String x:Key="L.LevelChoice.Store">Store — no compression</sys:String>
+    <sys:String x:Key="L.LevelChoice.Normal">Normal — recommended</sys:String>
+    <sys:String x:Key="L.LevelChoice.Ultra">Ultra — smallest files</sys:String>
+
+    <!-- ============================================================ Overwrite modes -->
+    <sys:String x:Key="L.Overwrite.Overwrite">Overwrite existing files</sys:String>
+    <sys:String x:Key="L.Overwrite.Skip">Skip existing files</sys:String>
+    <sys:String x:Key="L.Overwrite.Rename">Auto-rename extracted files</sys:String>
+
+    <!-- ============================================================ Formats page -->
+    <sys:String x:Key="L.Formats.Title">Formats</sys:String>
+    <sys:String x:Key="L.Formats.SearchAutomation">Search formats</sys:String>
+    <sys:String x:Key="L.Formats.SearchPlaceholder">Search formats…</sys:String>
+    <sys:String x:Key="L.Formats.SectionCreate">CREATE ARCHIVES</sys:String>
+    <sys:String x:Key="L.Formats.SectionExtract">OPEN &amp; EXTRACT</sys:String>
+    <sys:String x:Key="L.Formats.ActionCreateExtract">Create &amp; extract</sys:String>
+    <sys:String x:Key="L.Formats.ActionExtractOnly">Extract only</sys:String>
+    <sys:String x:Key="L.Formats.Summary">&#123;0} formats to create  •  {1} more to open  •  {2} in total</sys:String>
+    <sys:String x:Key="L.Formats.EngineLine">Powered by the 7-Zip {0} engine</sys:String>
+    <sys:String x:Key="L.Formats.EngineMissing">not found</sys:String>
+    <sys:String x:Key="L.Formats.EmptyMessage">No formats match "{0}".</sys:String>
+    <sys:String x:Key="L.Formats.SearchKeysCreate">create compress pack</sys:String>
+    <sys:String x:Key="L.Formats.SearchKeysExtract">extract open</sys:String>
+
+    <!-- ============================================================ About -->
+    <sys:String x:Key="L.About.MitLicense">MIT License</sys:String>
+    <sys:String x:Key="L.About.GitHubRepository">GitHub repository</sys:String>
+    <sys:String x:Key="L.About.CheckForUpdates">Check for updates</sys:String>
+    <sys:String x:Key="L.About.Releases">Releases</sys:String>
+    <sys:String x:Key="L.About.ReportIssue">Report an issue</sys:String>
+    <sys:String x:Key="L.About.CreditsLicense">CREDITS &amp; LICENSE</sys:String>
+    <sys:String x:Key="L.About.EngineLicense">7-Zip is © Igor Pavlov and licensed under GNU LGPL 2.1+ with the unRAR restriction. RAR archives are extraction-only.</sys:String>
+    <sys:String x:Key="L.About.OpenSourceLicense">Open-source license</sys:String>
+    <sys:String x:Key="L.About.ReadLicense">Read license</sys:String>
+    <sys:String x:Key="L.About.VersionLine">Version {0}</sys:String>
+    <sys:String x:Key="L.About.Tagline">Fast, sleek, open-source archiving for Windows.</sys:String>
+    <sys:String x:Key="L.About.Description">ZipFlash is an open-source archive manager for Windows. It pairs a modern, distraction-free interface with the battle-tested 7-Zip engine so you can open, create and manage archives at full speed.</sys:String>
+    <sys:String x:Key="L.About.EngineNotFound">7-Zip engine not found</sys:String>
+    <sys:String x:Key="L.About.EngineLine">Bundled engine: 7-Zip {0} (x64)</sys:String>
+    <sys:String x:Key="L.About.FormatsLine">&#123;0} formats to create  •  {1} formats supported in total</sys:String>
+    <sys:String x:Key="L.About.LicenseLine">ZipFlash source code is released under the MIT License. The bundled 7-Zip engine is LGPL-2.1+ with the unRAR restriction.</sys:String>
+    <sys:String x:Key="L.About.Copyright">© 2026 ZipFlash Contributors. Not affiliated with Corel Corporation.</sys:String>
+
+    <!-- ============================================================ Settings -->
+    <sys:String x:Key="L.Settings.Title">Settings</sys:String>
+    <sys:String x:Key="L.Settings.Subtitle">Tune ZipFlash's look, defaults and archive engine.</sys:String>
+
+    <sys:String x:Key="L.Settings.Appearance.Title">Appearance</sys:String>
+    <sys:String x:Key="L.Settings.Appearance.Subtitle">Pick a theme, or let ZipFlash follow your Windows app theme.</sys:String>
+    <sys:String x:Key="L.Settings.Theme.Dark">Dark</sys:String>
+    <sys:String x:Key="L.Settings.Theme.Light">Light</sys:String>
+    <sys:String x:Key="L.Settings.Theme.System">System</sys:String>
+    <sys:String x:Key="L.Settings.Language.Title">Language</sys:String>
+    <sys:String x:Key="L.Settings.Language.Hint">Choose the language for the ZipFlash interface. The app restarts to apply the change.</sys:String>
+
+    <sys:String x:Key="L.Settings.Extraction.Title">Extraction</sys:String>
+    <sys:String x:Key="L.Settings.Extraction.Subtitle">Defaults used when you extract an archive.</sys:String>
+    <sys:String x:Key="L.Settings.Extraction.Overwrite">When files already exist</sys:String>
+    <sys:String x:Key="L.Settings.Extraction.OverwriteHint">Preselected in the Extract dialog. You can always override it there.</sys:String>
+
+    <sys:String x:Key="L.Settings.Compression.Title">Compression</sys:String>
+    <sys:String x:Key="L.Settings.Compression.Subtitle">Starting values for every new archive you create.</sys:String>
+    <sys:String x:Key="L.Settings.Compression.DefaultFormat">Default format</sys:String>
+    <sys:String x:Key="L.Settings.Compression.DefaultFormatHint">Pre-selected on the New archive page.</sys:String>
+    <sys:String x:Key="L.Settings.Compression.DefaultLevel">Default compression level</sys:String>
+    <sys:String x:Key="L.Settings.Compression.DefaultLevelHint">Normal is a great balance of speed and size.</sys:String>
+    <sys:String x:Key="L.Settings.Compression.OpenAfter">Open the archive after creating it</sys:String>
+    <sys:String x:Key="L.Settings.Compression.OpenAfterHint">Jump straight into the archive browser when compression finishes.</sys:String>
+
+    <sys:String x:Key="L.Settings.Safety.Title">Safety</sys:String>
+    <sys:String x:Key="L.Settings.Safety.Subtitle">Keep destructive actions behind a confirmation.</sys:String>
+    <sys:String x:Key="L.Settings.Safety.ConfirmDelete">Confirm before removing items</sys:String>
+    <sys:String x:Key="L.Settings.Safety.ConfirmDeleteHint">Ask before deleting files and folders from an archive.</sys:String>
+
+    <sys:String x:Key="L.Settings.Updates.Title">Updates</sys:String>
+    <sys:String x:Key="L.Settings.Updates.Subtitle">Keep ZipFlash current. Updates are downloaded from GitHub releases and verified with SHA-256.</sys:String>
+    <sys:String x:Key="L.Settings.Updates.AutoCheck">Check for updates automatically</sys:String>
+    <sys:String x:Key="L.Settings.Updates.AutoCheckHint">Checks GitHub for a new release every time ZipFlash starts and shows a quiet notification when one is ready.</sys:String>
+    <sys:String x:Key="L.Settings.Updates.CurrentVersion">Current version</sys:String>
+    <sys:String x:Key="L.Settings.Updates.CurrentVersionHint">Updates download the normal Windows setup installer and verify it with SHA-256 before it runs.</sys:String>
+    <sys:String x:Key="L.Settings.Updates.CheckNow">Check now</sys:String>
+    <sys:String x:Key="L.Settings.Updates.CheckNowAutomation">Check for updates now</sys:String>
+
+    <sys:String x:Key="L.Settings.Integration.Title">Explorer integration</sys:String>
+    <sys:String x:Key="L.Settings.Integration.Subtitle">Use ZipFlash from Windows Explorer's right-click menu and choose it as your default archive app.</sys:String>
+    <sys:String x:Key="L.Settings.Integration.MenusTitle">Right-click menus &amp; Default apps</sys:String>
+    <sys:String x:Key="L.Settings.Integration.MenusHint">Adds Open, Extract, Extract here and Compress with ZipFlash to Explorer, and lists ZipFlash in Open with and Settings → Default apps.</sys:String>
+    <sys:String x:Key="L.Settings.Integration.DefaultAppTitle">Default archive app</sys:String>
+    <sys:String x:Key="L.Settings.Integration.DefaultAppHint">Windows lets you pick which app opens .zip, .7z, .rar and more. Open Default apps and select ZipFlash.</sys:String>
+    <sys:String x:Key="L.Settings.Integration.OpenDefaultApps">Open Default apps</sys:String>
+    <sys:String x:Key="L.Settings.Integration.OpenDefaultAppsAutomation">Open Windows Default apps</sys:String>
+    <sys:String x:Key="L.Settings.Integration.StatusOff">Off — ZipFlash won't appear in Explorer menus or Default apps.</sys:String>
+    <sys:String x:Key="L.Settings.Integration.StatusActive">Active for {0}</sys:String>
+    <sys:String x:Key="L.Settings.Integration.StatusNeedsRepair">Enabled — restart ZipFlash or toggle this switch again to repair the registration.</sys:String>
+    <sys:String x:Key="L.Settings.Toast.IntegrationEnabledTitle">Explorer integration enabled</sys:String>
+    <sys:String x:Key="L.Settings.Toast.IntegrationEnabledDetail">Right-click an archive to open or extract it, right-click any file to compress it, and pick ZipFlash in Default apps.</sys:String>
+    <sys:String x:Key="L.Settings.Toast.IntegrationRemovedTitle">Explorer integration removed</sys:String>
+    <sys:String x:Key="L.Settings.Toast.IntegrationRemovedDetail">ZipFlash was removed from Explorer right-click menus and from Default apps.</sys:String>
+    <sys:String x:Key="L.Settings.Error.EnableIntegrationTitle">Couldn't enable Explorer integration</sys:String>
+    <sys:String x:Key="L.Settings.Error.RemoveIntegrationTitle">Couldn't remove Explorer integration</sys:String>
+    <sys:String x:Key="L.Settings.Error.IntegrationRegistryDetail" xml:space="preserve">Windows rejected the change to the current user's registry.
+
+{0}</sys:String>
+
+    <sys:String x:Key="L.Settings.Engine.Subtitle">ZipFlash is powered by the bundled 7-Zip console engine.</sys:String>
+    <sys:String x:Key="L.Settings.Engine.Engine">Engine</sys:String>
+    <sys:String x:Key="L.Settings.Engine.Executable">Executable</sys:String>
+    <sys:String x:Key="L.Settings.Engine.Mode">Mode</sys:String>
+    <sys:String x:Key="L.Settings.Engine.SettingsFile">Settings file</sys:String>
+    <sys:String x:Key="L.Settings.Engine.OpenFolder">Open settings folder</sys:String>
+    <sys:String x:Key="L.Settings.Engine.Redetect">Re-detect engine</sys:String>
+    <sys:String x:Key="L.Settings.Engine.RedetectAutomation">Re-detect archive engine</sys:String>
+    <sys:String x:Key="L.Settings.Engine.StatusReady">Engine ready</sys:String>
+    <sys:String x:Key="L.Settings.Engine.StatusNotFound">Engine not found</sys:String>
+    <sys:String x:Key="L.Settings.Engine.PathNotFound">7z.exe was not found next to ZipFlash.exe or in Program Files.</sys:String>
+    <sys:String x:Key="L.Settings.Toast.EngineReadyTitle">Archive engine is ready</sys:String>
+    <sys:String x:Key="L.Settings.Toast.EngineNotFoundTitle">Archive engine not found</sys:String>
+    <sys:String x:Key="L.Settings.Toast.EngineNotFoundDetail">Place 7z.exe and 7z.dll next to ZipFlash.exe and try again.</sys:String>
+    <sys:String x:Key="L.Settings.ModePortable">Portable mode</sys:String>
+    <sys:String x:Key="L.Settings.ModeInstalled">Installed mode</sys:String>
+    <sys:String x:Key="L.Settings.ModePortableDetail">Settings are stored as settings.json next to ZipFlash.exe.</sys:String>
+    <sys:String x:Key="L.Settings.ModeInstalledDetail">Settings are stored in %APPDATA%\ZipFlash.</sys:String>
+
+    <!-- ============================================================ Extract dialog -->
+    <sys:String x:Key="L.Extract.TitleArchive">Extract archive</sys:String>
+    <sys:String x:Key="L.Extract.TitleSelection">Extract selected items</sys:String>
+    <sys:String x:Key="L.Extract.SubtitleSelection">&#123;0} selected in {1}</sys:String>
+    <sys:String x:Key="L.Extract.DestinationLabel">DESTINATION FOLDER</sys:String>
+    <sys:String x:Key="L.Extract.DestinationAutomation">Destination folder</sys:String>
+    <sys:String x:Key="L.Extract.Browse">Browse…</sys:String>
+    <sys:String x:Key="L.Extract.OverwriteLabel">IF A FILE ALREADY EXISTS</sys:String>
+    <sys:String x:Key="L.Extract.OverwriteAutomation">If a file already exists</sys:String>
+    <sys:String x:Key="L.Extract.OpenAfter">Open the destination folder when extraction finishes</sys:String>
+    <sys:String x:Key="L.Extract.OpenAfterAutomation">Open destination folder when finished</sys:String>
+    <sys:String x:Key="L.Extract.Action">Extract</sys:String>
+    <sys:String x:Key="L.Extract.PasswordHint">This archive is encrypted. Enter its password to extract the files.</sys:String>
+    <sys:String x:Key="L.Extract.ErrorNoDestination">Choose a destination folder.</sys:String>
+    <sys:String x:Key="L.Extract.ErrorNotFullPath">Enter a full folder path, for example C:\Users\You\Downloads\Archive.</sys:String>
+    <sys:String x:Key="L.Extract.ErrorInvalidPath">The destination path isn't valid.</sys:String>
+    <sys:String x:Key="L.Extract.ErrorDestinationIsFile">The destination is a file, not a folder. Choose a folder instead.</sys:String>
+    <sys:String x:Key="L.Extract.ErrorEnterPassword">Enter the password for this archive.</sys:String>
+
+    <!-- ============================================================ Password dialog -->
+    <sys:String x:Key="L.Password.Title">Password required</sys:String>
+    <sys:String x:Key="L.Password.Unlock">Unlock</sys:String>
+    <sys:String x:Key="L.Password.SubtitleRetry">That password didn't work. Enter the password for “{0}” to try again.</sys:String>
+    <sys:String x:Key="L.Password.Subtitle">“{0}” is encrypted. Enter its password to continue.</sys:String>
+    <sys:String x:Key="L.Password.ErrorEmpty">Enter the archive password.</sys:String>
+
+    <!-- ============================================================ Update dialog -->
+    <sys:String x:Key="L.Update.TitleAvailable">Update available</sys:String>
+    <sys:String x:Key="L.Update.WhatsNew">WHAT'S NEW</sys:String>
+    <sys:String x:Key="L.Update.ViewRelease">View release on GitHub</sys:String>
+    <sys:String x:Key="L.Update.Later">Later</sys:String>
+    <sys:String x:Key="L.Update.Download">Download update</sys:String>
+    <sys:String x:Key="L.Update.InstallLater">Install later</sys:String>
+    <sys:String x:Key="L.Update.InstallRestart">Install &amp; restart</sys:String>
+    <sys:String x:Key="L.Update.InstallRestartAutomation">Install and restart</sys:String>
+    <sys:String x:Key="L.Update.TryAgain">Try again</sys:String>
+    <sys:String x:Key="L.Update.SubtitleAvailable">ZipFlash {0} is available.</sys:String>
+    <sys:String x:Key="L.Update.NoDownloadTitle">No download available</sys:String>
+    <sys:String x:Key="L.Update.NoDownloadDetail">This release doesn't include a file ZipFlash can install automatically.</sys:String>
+    <sys:String x:Key="L.Update.SizeUnknown">Size unknown</sys:String>
+    <sys:String x:Key="L.Update.ModeInstaller">Windows installer — the setup program updates ZipFlash for you.</sys:String>
+    <sys:String x:Key="L.Update.ModeNoInstaller">This release doesn't include a Windows installer.</sys:String>
+    <sys:String x:Key="L.Update.TitleDownloading">Downloading update</sys:String>
+    <sys:String x:Key="L.Update.TitleReady">Ready to install</sys:String>
+    <sys:String x:Key="L.Update.TitleFailed">Update failed</sys:String>
+    <sys:String x:Key="L.Update.ReadyVerified">Update downloaded and verified</sys:String>
+    <sys:String x:Key="L.Update.Ready">Update downloaded</sys:String>
+    <sys:String x:Key="L.Update.ChecksumVerified">SHA-256 checksum verified.</sys:String>
+    <sys:String x:Key="L.Update.NoChecksum">No SHA-256 checksum was published for this file.</sys:String>
+    <sys:String x:Key="L.Update.NextStepInstaller">ZipFlash will close and the setup program will finish the update.</sys:String>
+    <sys:String x:Key="L.Update.NextStepNoInstaller">This release doesn't include a Windows installer, so ZipFlash can't apply it automatically.</sys:String>
+    <sys:String x:Key="L.Update.ErrorNoAsset">This release doesn't include a file ZipFlash can download automatically. Try again later or download it from GitHub.</sys:String>
+    <sys:String x:Key="L.Update.DownloadingStatus">Downloading {0}…</sys:String>
+    <sys:String x:Key="L.Update.ErrorMissingDownload">The downloaded update couldn't be found. Download it again.</sys:String>
+    <sys:String x:Key="L.Update.ErrorNoInstaller">This release doesn't include a Windows installer. Download the update from GitHub and install it manually.</sys:String>
+    <sys:String x:Key="L.Update.ErrorPermission">ZipFlash doesn't have permission to save the update file. Check the destination folder and try again.</sys:String>
+    <sys:String x:Key="L.Update.ErrorGeneric">Something went wrong while updating ZipFlash. Try again later.</sys:String>
+
+    <!-- ============================================================ Format descriptions (41 formats) -->
+    <sys:String x:Key="L.Format.7z.Desc">Best compression with AES-256 encryption, encrypted file names and multi-threading. The native ZipFlash format.</sys:String>
+    <sys:String x:Key="L.Format.zip.Desc">The universal format. Opens everywhere, with Deflate compression and optional AES-256 encryption.</sys:String>
+    <sys:String x:Key="L.Format.tar.gz.Desc">Gzip-compressed tarball. Fast and compatible with every Unix system. Also .tgz.</sys:String>
+    <sys:String x:Key="L.Format.tar.xz.Desc">XZ-compressed tarball. Very small output with a modern LZMA2 codec. Also .txz.</sys:String>
+    <sys:String x:Key="L.Format.tar.bz2.Desc">Bzip2-compressed tarball. Solid compression for source code and text. Also .tbz2 / .tbz.</sys:String>
+    <sys:String x:Key="L.Format.tar.Desc">Uncompressed tape archive. A classic container used with Unix and backups.</sys:String>
+    <sys:String x:Key="L.Format.gz.Desc">Gzip single-file compressor. Fast, widely supported, stores one file.</sys:String>
+    <sys:String x:Key="L.Format.xz.Desc">XZ single-file compressor. Excellent compression ratio, stores one file.</sys:String>
+    <sys:String x:Key="L.Format.bz2.Desc">Bzip2 single-file compressor. Strong compression for text, stores one file.</sys:String>
+    <sys:String x:Key="L.Format.wim.Desc">Windows Imaging Format. Used for Windows deployment and system images.</sys:String>
+    <sys:String x:Key="L.Format.rar.Desc">RAR and RAR5 archives, including multi-volume sets and recovery records. Extraction only (unRAR).</sys:String>
+    <sys:String x:Key="L.Format.zipx.Desc">ZIP-based packages: ZIPX, JAR, APK, IPA, EPUB, ODT/ODS, APPX and XPI are opened like normal ZIP archives.</sys:String>
+    <sys:String x:Key="L.Format.zstd.Desc">Zstandard (.zst) streams and .tar.zst tarballs. Very fast modern compression.</sys:String>
+    <sys:String x:Key="L.Format.lzma.Desc">Raw LZMA / LZMA86 streams.</sys:String>
+    <sys:String x:Key="L.Format.cab.Desc">Microsoft Cabinet archives used by Windows installers and updates.</sys:String>
+    <sys:String x:Key="L.Format.iso.Desc">CD/DVD disc images in ISO 9660 and UDF format.</sys:String>
+    <sys:String x:Key="L.Format.dmg.Desc">Apple disk images (.dmg) with HFS+, APFS or raw partitions.</sys:String>
+    <sys:String x:Key="L.Format.msi.Desc">Microsoft Installer packages and OLE compound documents (MSI, MSP, MSM, DOC, XLS, PPT).</sys:String>
+    <sys:String x:Key="L.Format.nsis.Desc">Nullsoft installers (.exe) can be opened and inspected without running them.</sys:String>
+    <sys:String x:Key="L.Format.chm.Desc">Compiled HTML help files (CHM) and Microsoft Help 2.x containers (HXS, HXI, HXR, HXQ, HXW, LIT).</sys:String>
+    <sys:String x:Key="L.Format.deb.Desc">Debian packages (.deb, .udeb) and Unix ar archives (.a, .ar, .lib).</sys:String>
+    <sys:String x:Key="L.Format.rpm.Desc">Red Hat / Fedora packages. Unpack the payload and inspect package metadata.</sys:String>
+    <sys:String x:Key="L.Format.cpio.Desc">Unix cpio archives, including the containers used by RPM and initramfs images.</sys:String>
+    <sys:String x:Key="L.Format.xar.Desc">XAR archives and macOS installer packages (.pkg, .xip).</sys:String>
+    <sys:String x:Key="L.Format.lzh.Desc">Classic LHA / LZH archives from Japan and the DOS era.</sys:String>
+    <sys:String x:Key="L.Format.unixz.Desc">Historic .Z (LZW) files and .taz compressed tarballs.</sys:String>
+    <sys:String x:Key="L.Format.apfs.Desc">Apple File System disk images (APFS containers).</sys:String>
+    <sys:String x:Key="L.Format.apm.Desc">Apple Partition Map disk images.</sys:String>
+    <sys:String x:Key="L.Format.cramfs.Desc">Compressed ROM file system images used in embedded Linux firmware.</sys:String>
+    <sys:String x:Key="L.Format.ext.Desc">Linux ext2, ext3 and ext4 file system images.</sys:String>
+    <sys:String x:Key="L.Format.fat.Desc">FAT12/16/32 file system images (memory cards, EFI partitions).</sys:String>
+    <sys:String x:Key="L.Format.gpt.Desc">Partition tables (GPT and MBR) from raw disks and disk images.</sys:String>
+    <sys:String x:Key="L.Format.hfs.Desc">Apple HFS and HFSX (HFS+) file system images.</sys:String>
+    <sys:String x:Key="L.Format.ntfs.Desc">Windows NTFS file system images and raw volumes.</sys:String>
+    <sys:String x:Key="L.Format.squashfs.Desc">Read-only SquashFS images used by Linux live systems and Snap packages.</sys:String>
+    <sys:String x:Key="L.Format.vdisk.Desc">Virtual machine disks: VHD, VHDX, VDI, VMDK and QCOW/QCOW2.</sys:String>
+    <sys:String x:Key="L.Format.split.Desc">Split multi-volume files (file.001, file.7z.002) and sparse disk images.</sys:String>
+    <sys:String x:Key="L.Format.swf.Desc">Adobe Flash animations / applications (SWF, compressed SWFc) and Flash video (FLV).</sys:String>
+    <sys:String x:Key="L.Format.base64.Desc">Base64-encoded files (.b64). ZipFlash decodes them back to the original data.</sys:String>
+    <sys:String x:Key="L.Format.executables.Desc">Executables and libraries can be opened as containers to inspect sections and resources: EXE, DLL, SYS, OBJ, ELF, Mach-O, TE.</sys:String>
+    <sys:String x:Key="L.Format.firmware.Desc">Firmware and low-level images: UEFI capsules, Intel HEX, MUB, PPMd and Mach-O universal binaries.</sys:String>
+
+    <!-- ============================================================ Phase 2: shell, progress window, app -->
+    <sys:String x:Key="L.Common.SomethingWentWrong">Something went wrong</sys:String>
+    <sys:String x:Key="L.TitleBar.SwitchToLight">Switch to light theme</sys:String>
+    <sys:String x:Key="L.TitleBar.SwitchToDark">Switch to dark theme</sys:String>
+    <sys:String x:Key="L.Dialog.FilterSupportedArchives">All supported archives</sys:String>
+    <sys:String x:Key="L.App.UnexpectedErrorDetail" xml:space="preserve">ZipFlash hit an unexpected error, but it can keep running.
+
+{0}</sys:String>
+
+    <!-- Task progress window / TaskViewModel -->
+    <sys:String x:Key="L.Task.WindowTitle">ZipFlash Progress</sys:String>
+    <sys:String x:Key="L.Task.Pause">Pause</sys:String>
+    <sys:String x:Key="L.Task.Resume">Resume</sys:String>
+    <sys:String x:Key="L.Task.PausedPill">PAUSED</sys:String>
+    <sys:String x:Key="L.Task.PausedDetail">Paused — progress is frozen until you press Resume.</sys:String>
+    <sys:String x:Key="L.Task.ProgressAutomation">Task progress</sys:String>
+    <sys:String x:Key="L.Task.EngineNote">ZipFlash is using the bundled 7-Zip engine</sys:String>
+    <sys:String x:Key="L.Task.PauseTooltip">Pause or resume this operation</sys:String>
+    <sys:String x:Key="L.Task.CancelTooltip">Cancel operation (Esc)</sys:String>
+    <sys:String x:Key="L.Task.ProgressOf">&#123;0} of {1}</sys:String>
+    <sys:String x:Key="L.Task.AlmostDone">almost done</sys:String>
+    <sys:String x:Key="L.Task.TimeLeft">&#123;0} left</sys:String>
+    <sys:String x:Key="L.Task.Elapsed">elapsed {0}</sys:String>
+    <sys:String x:Key="L.Task.Canceling">Canceling…</sys:String>
+
+    <!-- MainViewModel: updates, opening, extracting, recents -->
+    <sys:String x:Key="L.Main.EngineNotFoundTitle">Archive engine not found</sys:String>
+    <sys:String x:Key="L.Main.EngineNotFoundDetail">ZipFlash couldn't find the 7-Zip engine (7z.exe). Reinstall ZipFlash, or place 7z.exe and 7z.dll next to ZipFlash.exe, then restart the app.</sys:String>
+    <sys:String x:Key="L.Main.CheckingUpdatesTitle">Checking for updates</sys:String>
+    <sys:String x:Key="L.Main.CheckingUpdatesSubtitle">Looking for a newer ZipFlash release on GitHub…</sys:String>
+    <sys:String x:Key="L.Main.UpToDateTitle">You're up to date</sys:String>
+    <sys:String x:Key="L.Main.UpToDateDetail">ZipFlash {0} is the latest version.</sys:String>
+    <sys:String x:Key="L.Main.UpdateAvailableDetail">ZipFlash {0} is available to download and install.</sys:String>
+    <sys:String x:Key="L.Main.UpdateAvailableToastTitle">Update available: ZipFlash {0}</sys:String>
+    <sys:String x:Key="L.Main.ViewUpdate">View update</sys:String>
+    <sys:String x:Key="L.Main.UpdateCheckCanceledTitle">Update check canceled</sys:String>
+    <sys:String x:Key="L.Main.UpdateCheckCanceledDetail">You can check again at any time.</sys:String>
+    <sys:String x:Key="L.Main.UpdateCheckFailedTitle">Couldn't check for updates</sys:String>
+    <sys:String x:Key="L.Main.UpdateCheckFailedDetail" xml:space="preserve">Something went wrong while checking for updates.
+
+{0}</sys:String>
+    <sys:String x:Key="L.Main.OpenArchiveDialogTitle">Open archive</sys:String>
+    <sys:String x:Key="L.Main.OpenArchiveFailedTitle">Couldn't open archive</sys:String>
+    <sys:String x:Key="L.Main.ExtractArchiveFailedTitle">Couldn't extract archive</sys:String>
+    <sys:String x:Key="L.Main.InvalidPath">The file path isn't valid.</sys:String>
+    <sys:String x:Key="L.Main.FileNotFoundDetail" xml:space="preserve">The file could not be found:
+{0}</sys:String>
+    <sys:String x:Key="L.Main.OpeningFileTitle">Opening {0}</sys:String>
+    <sys:String x:Key="L.Main.ReadingArchiveSubtitle">Reading archive contents…</sys:String>
+    <sys:String x:Key="L.Main.OpenArchiveFailedDetail" xml:space="preserve">Something went wrong while opening this archive.
+
+{0}</sys:String>
+    <sys:String x:Key="L.Main.ExtractingHereTitle">Extracting here</sys:String>
+    <sys:String x:Key="L.Main.ExtractHereSummary">Extracted {0} into {1}</sys:String>
+    <sys:String x:Key="L.Main.ArchiveNotFoundTitle">Archive not found</sys:String>
+    <sys:String x:Key="L.Main.ArchiveNotFoundDetail" xml:space="preserve">This file no longer exists:
+{0}</sys:String>
+
+    <!-- ============================================================ Core-sourced messages (translated at presentation boundaries) -->
+    <sys:String x:Key="L.Core.InvalidArchive">This file isn't a valid archive, or it is damaged.</sys:String>
+    <sys:String x:Key="L.Core.MissingVolume">A volume of this multi-volume archive is missing. Place all volumes in the same folder and try again.</sys:String>
+    <sys:String x:Key="L.Core.UnsupportedMethod">This archive uses a compression method that isn't supported.</sys:String>
+    <sys:String x:Key="L.Core.AccessDenied">Access was denied. Close any program that is using the file and check the destination folder permissions.</sys:String>
+    <sys:String x:Key="L.Core.NotEnoughSpace">There isn't enough free disk space to complete the operation.</sys:String>
+    <sys:String x:Key="L.Core.ArchiveDamaged">The archive is damaged.</sys:String>
+    <sys:String x:Key="L.Core.CouldNotOpenArchive">Could not open the archive.</sys:String>
+    <sys:String x:Key="L.Core.CouldNotCreateArchive">Could not create the archive.</sys:String>
+    <sys:String x:Key="L.Core.CouldNotRemoveItems">Could not remove the selected items.</sys:String>
+    <sys:String x:Key="L.Core.NoAvailableFileName">Could not find an available file name for extraction.</sys:String>
+    <sys:String x:Key="L.Core.ExtractionFailed">Extraction failed.</sys:String>
+    <sys:String x:Key="L.Core.EngineStartFailed">Could not start the archive engine (7z.exe).</sys:String>
+    <sys:String x:Key="L.Core.EngineStartFailedDetail">Could not start the archive engine (7z.exe): {0}</sys:String>
+    <sys:String x:Key="L.Core.EngineNotFound">The 7-Zip engine (7z.exe) was not found. Reinstall ZipFlash, or place 7z.exe and 7z.dll next to ZipFlash.exe.</sys:String>
+    <sys:String x:Key="L.Core.EncryptedPasswordRequired">This archive is encrypted. Enter the correct password to continue.</sys:String>
+    <sys:String x:Key="L.Core.DestinationIsFile">The extraction destination is a file, not a folder.</sys:String>
+    <sys:String x:Key="L.Core.AddAtLeastOneToCompress">Add at least one file or folder to compress.</sys:String>
+    <sys:String x:Key="L.Core.UnknownArchiveFormat">Unknown archive format: {0}</sys:String>
+    <sys:String x:Key="L.Core.ItemNoLongerExists">The item no longer exists: {0}</sys:String>
+    <sys:String x:Key="L.Core.FormatNoPasswordProtection">&#123;0} doesn't support password protection. Choose 7Z or ZIP to encrypt your files.</sys:String>
+    <sys:String x:Key="L.Core.FormatSingleFileOnly">&#123;0} can only compress a single file. Choose {1} to compress multiple files or folders.</sys:String>
+    <sys:String x:Key="L.Core.ArchiveNameIsFolder">The archive name points to a folder. Choose a file name for the archive.</sys:String>
+    <sys:String x:Key="L.Core.AlreadyExists">'{0}' already exists. Choose another name or allow overwriting.</sys:String>
+    <sys:String x:Key="L.Core.FormatNotModifiable">This archive format can't be modified. Extract it and create a new archive instead.</sys:String>
+    <sys:String x:Key="L.Core.ChooseAtLeastOneToAdd">Choose at least one file or folder to add.</sys:String>
+    <sys:String x:Key="L.Core.SelectAtLeastOneToRemove">Select at least one item to remove.</sys:String>
+    <sys:String x:Key="L.Core.ArchiveNotFound">The archive could not be found: {0}</sys:String>
+    <sys:String x:Key="L.Core.Update.NoReleases">No releases have been published yet.</sys:String>
+    <sys:String x:Key="L.Core.Update.Busy">GitHub's update service is busy right now. Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.Network">Couldn't reach GitHub to check for updates. Check your internet connection and try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.Timeout">GitHub took too long to respond. Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.Parse">GitHub sent an unexpected response while checking for updates. Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.GitHubHttp">GitHub couldn't check for updates right now (HTTP {0}). Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.NoDownloadLink">The update doesn't include a download link. Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.SaveFailedWritable">The update couldn't be saved to disk. Make sure the destination folder is writable and try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.DownloadHttp">The update couldn't be downloaded (HTTP {0}). Try again later.</sys:String>
+    <sys:String x:Key="L.Core.Update.ChecksumMismatch">The downloaded update didn't match its published SHA-256 checksum, so it was deleted. Please try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.DownloadTimeout">The update download timed out. Check your internet connection and try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.SaveFailed">The update couldn't be saved to disk. Check the destination folder and try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.DownloadFailed">The update couldn't be downloaded. Check your internet connection and try again.</sys:String>
+    <sys:String x:Key="L.Core.Update.InstallerMissing">The downloaded installer couldn't be found. Download the update again.</sys:String>
+    <sys:String x:Key="L.Core.Update.PortableArchiveMissing">The downloaded update archive couldn't be found. Download the update again.</sys:String>
+    <sys:String x:Key="L.Core.Update.ProgramFolderMissing">The ZipFlash program folder '{0}' doesn't exist.</sys:String>
+    <sys:String x:Key="L.Core.Update.RootDriveInstall">ZipFlash can't update itself in place when it is installed in the root of a drive.</sys:String>
+    <sys:String x:Key="L.Core.Update.PrepareScriptFailed">ZipFlash couldn't prepare the update script. Check that the temporary folder is writable and try again.</sys:String>
+
+</ResourceDictionary>

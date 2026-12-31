@@ -1,11 +1,19 @@
 # Changelog
 
-All notable changes to WinZip are documented in this file.
+All notable changes to ZipFlash are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.1.1] - 2026-12-31 — ZipFlash (Renamed)
+
+### Changed
+
+- **Renamed the project from WinZip to ZipFlash** to avoid confusion with Corel Corporation's commercial WinZip product (nothing else changed in the app's feature set). The release title is **ZipFlash (Renamed)**.
+- Everything now uses the ZipFlash name: `ZipFlash.exe` and the `ZipFlash.Core` / `ZipFlash.App` projects, portable/setup artifacts (`ZipFlash-1.1.1-win-x64-portable.zip`, `ZipFlash-1.1.1-win-x64-setup.exe`), installer identity and shell integration, registry keys (`Software\ZipFlash`), ProgID (`ZipFlash.Archive`), Windows 11 sparse package and shell extension (`ZipFlash.ShellExtension.dll`, `ZipFlash.ShellExtension.msix`, CLSID `{C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}`), environment variables (`ZIPFLASH_7Z`, `ZIPFLASH_PORTABLE`, `ZIPFLASH_START_PAGE`, `ZIPFLASH_NO_UPDATE_CHECK`), docs, settings and UI text (English and Greek).
+- GitHub repository renamed to [`harrykaripidis/ZipFlash`](https://github.com/harrykaripidis/ZipFlash); the update feed now points there. Releases v1.0.0 and v1.1.0 remain available under their original WinZip names as history.
 
 ## [1.1.0] - 2026-12-31
 
@@ -15,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Compact progress window**: compressing, extracting, testing and update checks now run in one small dialog-sized window (580 px wide — the same size as the Extract box) instead of a large overlay covering the main window. It appears only for tasks running longer than ~180 ms, disables the main window while open, supports Cancel/Esc, and closes itself automatically.
 - **Smooth animated scrolling** everywhere: mouse-wheel scrolling glides with a 200 ms ease-out animation in pages, the sidebar, the archive list, dialogs and popup lists; rapid wheel notches accumulate and retarget smoothly, Shift+wheel scrolls horizontally, and it respects Windows' animation setting.
 - **Greek (Ελληνικά) language support**: new **Language** selector in Settings → Appearance (English / Ελληνικά); the app restarts instantly in the chosen language. The interface, dialogs, tooltips, validation messages and format descriptions are localized.
-- **Windows 11 top-level context menu**: WinZip appears directly in the first Windows 11 right-click menu (like WinRAR) with a **WinZip** cascading submenu — *Extract here with WinZip*, *Extract to folder…*, *Open with WinZip* for archives and *Compress with WinZip…* for files, folders and folder backgrounds. Implemented with a native `IExplorerCommand` shell extension shipped in a signed sparse MSIX package; the classic registry verbs stay as a fallback.
-- **Update checks on every launch**: WinZip now checks GitHub for a newer release each time it starts (no 24-hour throttle) and shows the "Update available" toast every launch until you update. The checks remain silent, non-blocking, optional in Settings, and can be disabled with `WINZIP_NO_UPDATE_CHECK=1`.
-- **Normal installer updates only**: the updater always downloads `WinZip-<version>-win-x64-setup.exe` (the regular Windows setup) and never downloads or applies the portable ZIP.
+- **Windows 11 top-level context menu**: ZipFlash appears directly in the first Windows 11 right-click menu (like WinRAR) with a **ZipFlash** cascading submenu — *Extract here with ZipFlash*, *Extract to folder…*, *Open with ZipFlash* for archives and *Compress with ZipFlash…* for files, folders and folder backgrounds. Implemented with a native `IExplorerCommand` shell extension shipped in a signed sparse MSIX package; the classic registry verbs stay as a fallback.
+- **Update checks on every launch**: ZipFlash now checks GitHub for a newer release each time it starts (no 24-hour throttle) and shows the "Update available" toast every launch until you update. The checks remain silent, non-blocking, optional in Settings, and can be disabled with `ZIPFLASH_NO_UPDATE_CHECK=1`.
+- **Normal installer updates only**: the updater always downloads `ZipFlash-<version>-win-x64-setup.exe` (the regular Windows setup) and never downloads or applies the portable ZIP.
 
 ### Performance
 
@@ -57,24 +65,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add files/folders and delete entries in 7Z, ZIP, and TAR archives.
 - Transparent layered tarball support: `.tar.gz`/`.tgz`, `.tar.bz2`/`.tbz2`, `.tar.xz`/`.txz`, and `.tar.zst`/`.tzst` are browsed and extracted as a single archive.
 - Browsing and extraction of 30+ additional formats through the bundled 7-Zip 26.02 engine, including RAR/RAR5, ZIPX/JAR/APK/EPUB/ODT, Zstandard, LZMA, CAB, ISO/UDF, DMG, MSI/Compound, NSIS, CHM/HXS, DEB/AR, RPM, CPIO, XAR/PKG, LZH/LHA, Unix compress `.Z`, APFS, APM, CramFS, ext2/3/4, FAT, GPT/MBR, HFS, NTFS, SquashFS, virtual disk images, split/sparse images, SWF/FLV, Base64, PE/ELF/Mach-O, and UEFI/IHEX/MUB.
-- Recent archives list and JSON settings stored in `%APPDATA%\WinZip\settings.json` (or `settings.json` next to the executable in portable mode).
-- Command-line arguments: `WinZip.exe <archive>` opens an archive, and `WinZip.exe <file-or-folder> ...` opens the New Archive page pre-filled with those items.
-- Portable release (`WinZip-1.0.0-win-x64-portable.zip`: self-contained single-file `WinZip.exe` with `7z.exe`, `7z.dll`, and `portable.flag`) and per-machine Inno Setup installer (`WinZip-1.0.0-win-x64-setup.exe`).
+- Recent archives list and JSON settings stored in `%APPDATA%\ZipFlash\settings.json` (or `settings.json` next to the executable in portable mode).
+- Command-line arguments: `ZipFlash.exe <archive>` opens an archive, and `ZipFlash.exe <file-or-folder> ...` opens the New Archive page pre-filled with those items.
+- Portable release (`ZipFlash-1.0.0-win-x64-portable.zip`: self-contained single-file `ZipFlash.exe` with `7z.exe`, `7z.dll`, and `portable.flag`) and per-machine Inno Setup installer (`ZipFlash-1.0.0-win-x64-setup.exe`).
 - `SHA256SUMS.txt` checksums on the releases page.
 - Automatic updates: quiet daily update checks against GitHub Releases (throttled, can be disabled), a manual **Check for updates** action in Settings and About, an update dialog with release notes and download progress, SHA-256 verification of downloaded files, and one-click install for both builds (setup wizard for installed copies; in-place file replacement and restart for portable copies).
 - Motion design: page transitions, staggered Home entrance, animated sidebar pill, hover/press feedback, sliding toggle switches, animated dialogs, toast slide-in, task-overlay fade/scale and an animated progress bar — all disabled automatically when Windows animations are turned off.
 - Accessibility: screen-reader/UI-automation names on icon buttons, fields, and navigation items.
-- Crash resilience: unhandled UI errors are logged to `%TEMP%\WinZip\logs\error.log` and shown once in a guarded error dialog instead of taking the app down.
-- Windows Explorer integration (per-user, no admin required): archive right-click verbs **Open with WinZip**, **Extract with WinZip…**, and **Extract here with WinZip**; **Compress with WinZip…** for files, folders, and folder backgrounds; command-line switches `--extract`, `--extract-here`, `--compress`, `--register-integration`, and `--unregister-integration`.
-- Default apps integration: `WinZip.Archive` ProgID, `Applications\WinZip.exe`, `OpenWithProgids`, and `RegisteredApplications`/`Capabilities` entries so WinZip appears in **Open with** and **Settings → Default apps**; Settings gains an **Explorer integration** card with a toggle, status line, and an **Open Default apps** button.
+- Crash resilience: unhandled UI errors are logged to `%TEMP%\ZipFlash\logs\error.log` and shown once in a guarded error dialog instead of taking the app down.
+- Windows Explorer integration (per-user, no admin required): archive right-click verbs **Open with ZipFlash**, **Extract with ZipFlash…**, and **Extract here with ZipFlash**; **Compress with ZipFlash…** for files, folders, and folder backgrounds; command-line switches `--extract`, `--extract-here`, `--compress`, `--register-integration`, and `--unregister-integration`.
+- Default apps integration: `ZipFlash.Archive` ProgID, `Applications\ZipFlash.exe`, `OpenWithProgids`, and `RegisteredApplications`/`Capabilities` entries so ZipFlash appears in **Open with** and **Settings → Default apps**; Settings gains an **Explorer integration** card with a toggle, status line, and an **Open Default apps** button.
 - Installer registers the integration for the installing user during setup and removes it on uninstall.
 
 ### Notes
 
 - Initial public release.
-- Bundles the 7-Zip 26.02 console engine by Igor Pavlov, licensed under GNU LGPL 2.1+ with the unRAR restriction. RAR and RAR5 support is extraction-only; WinZip does not create RAR archives. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- WinZip is an independent open-source project and is not affiliated with Corel Corporation or the commercial WinZip product.
+- Bundles the 7-Zip 26.02 console engine by Igor Pavlov, licensed under GNU LGPL 2.1+ with the unRAR restriction. RAR and RAR5 support is extraction-only; ZipFlash does not create RAR archives. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- ZipFlash is an independent open-source project and is not affiliated with Corel Corporation or the commercial ZipFlash product.
 
-[Unreleased]: https://github.com/harrykaripidis/WinZip/commits/main
-[1.1.0]: https://github.com/harrykaripidis/WinZip/releases/tag/v1.1.0
-[1.0.0]: https://github.com/harrykaripidis/WinZip/releases/tag/v1.0.0
+[Unreleased]: https://github.com/harrykaripidis/ZipFlash/commits/main
+[1.1.1]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.1.1
+[1.1.0]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.1.0
+[1.0.0]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.0.0

@@ -9,7 +9,7 @@ on:
       version:
         description: "Version to release (without the leading v), e.g. 1.0.0"
         required: false
-        default: "1.1.0"
+        default: "1.1.1"
         type: string
 
 # Needed so the workflow can create/update the GitHub release with GITHUB_TOKEN.
@@ -31,7 +31,7 @@ jobs:
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
       # Core tests use this if set; otherwise they walk up to tools\7zip\7z.exe.
-      WINZIP_7Z: '${{ github.workspace }}\tools\7zip\7z.exe'
+      ZIPFLASH_7Z: '${{ github.workspace }}\tools\7zip\7z.exe'
       GH_REPO: ${{ github.repository }}
 
     steps:
@@ -53,7 +53,7 @@ jobs:
           $ErrorActionPreference = "Stop"
 
           if ($env:EVENT_NAME -eq "workflow_dispatch") {
-            $version = if ([string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) { "1.1.0" } else { $env:INPUT_VERSION.Trim() }
+            $version = if ([string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) { "1.1.1" } else { $env:INPUT_VERSION.Trim() }
             $version = $version -replace '^[vV]', ''
             $tag = "v$version"
           } else {
@@ -67,10 +67,10 @@ jobs:
 
           "VERSION=$version" >> $env:GITHUB_ENV
           "TAG=$tag" >> $env:GITHUB_ENV
-          Write-Host "Releasing WinZip $version (tag: $tag)"
+          Write-Host "Releasing ZipFlash $version (tag: $tag)"
 
       - name: Test Core
-        run: dotnet test tests/WinZip.Core.Tests/WinZip.Core.Tests.csproj -c Release --nologo
+        run: dotnet test tests/ZipFlash.Core.Tests/ZipFlash.Core.Tests.csproj -c Release --nologo
 
       - name: Build Windows 11 shell extension
         shell: pwsh
@@ -83,10 +83,10 @@ jobs:
 
           $integration = "dist/shell/integration"
           foreach ($file in @(
-            "WinZip.ShellExtension.dll",
+            "ZipFlash.ShellExtension.dll",
             "AppxManifest.xml",
-            "WinZip.ShellExtension.msix",
-            "WinZip.ShellExtension.cer",
+            "ZipFlash.ShellExtension.msix",
+            "ZipFlash.ShellExtension.cer",
             "Assets/StoreLogo.png",
             "Assets/Square150x150Logo.png",
             "Assets/Square44x44Logo.png")) {
@@ -102,7 +102,7 @@ jobs:
 
           if (Test-Path dist/portable) { Remove-Item dist/portable -Recurse -Force }
 
-          dotnet publish src/WinZip.App/WinZip.App.csproj -c Release -r win-x64 --self-contained true `
+          dotnet publish src/ZipFlash.App/ZipFlash.App.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=false `
@@ -115,32 +115,32 @@ jobs:
           Get-ChildItem dist/portable -Filter *.pdb -File -ErrorAction SilentlyContinue | Remove-Item -Force
 
           # Safety net: with PublishSingleFile + IncludeNativeLibrariesForSelfExtract, the 7z Content
-          # items are absorbed into WinZip.exe unless WinZip.App.csproj marks them
+          # items are absorbed into ZipFlash.exe unless ZipFlash.App.csproj marks them
           # ExcludeFromSingleFile="true". Restore them from tools\7zip so the package stays complete.
           foreach ($name in @("7z.exe", "7z.dll", "7zip-License.txt")) {
             $dest = Join-Path "dist/portable" $name
             if (-not (Test-Path $dest -PathType Leaf)) {
               $sourceName = if ($name -eq "7zip-License.txt") { "License.txt" } else { $name }
               Copy-Item -Path (Join-Path "tools/7zip" $sourceName) -Destination $dest -Force
-              Write-Warning "dist/portable/$name was missing from the publish output; copied it from tools/7zip. Add ExcludeFromSingleFile=`"true`" to the 7z Content items in src/WinZip.App/WinZip.App.csproj so 7z is not bundled into WinZip.exe."
+              Write-Warning "dist/portable/$name was missing from the publish output; copied it from tools/7zip. Add ExcludeFromSingleFile=`"true`" to the 7z Content items in src/ZipFlash.App/ZipFlash.App.csproj so 7z is not bundled into ZipFlash.exe."
             }
           }
 
-          foreach ($required in @("WinZip.exe", "7z.exe", "7z.dll", "7zip-License.txt")) {
+          foreach ($required in @("ZipFlash.exe", "7z.exe", "7z.dll", "7zip-License.txt")) {
             $path = Join-Path "dist/portable" $required
             if (-not (Test-Path $path -PathType Leaf)) { throw "Publish output is missing $path." }
           }
 
-          # Windows 11 modern context menu payload: integration\ next to WinZip.exe. The .pfx signing key
+          # Windows 11 modern context menu payload: integration\ next to ZipFlash.exe. The .pfx signing key
           # lives only in dist/shell and must never be copied into the portable package.
           $integrationDest = "dist/portable/integration"
           if (Test-Path $integrationDest) { Remove-Item $integrationDest -Recurse -Force }
           Copy-Item -Path "dist/shell/integration" -Destination $integrationDest -Recurse -Force
           foreach ($required in @(
-            "integration/WinZip.ShellExtension.dll",
+            "integration/ZipFlash.ShellExtension.dll",
             "integration/AppxManifest.xml",
-            "integration/WinZip.ShellExtension.msix",
-            "integration/WinZip.ShellExtension.cer",
+            "integration/ZipFlash.ShellExtension.msix",
+            "integration/ZipFlash.ShellExtension.cer",
             "integration/Assets/StoreLogo.png",
             "integration/Assets/Square150x150Logo.png",
             "integration/Assets/Square44x44Logo.png")) {
@@ -157,14 +157,14 @@ jobs:
           $ErrorActionPreference = "Stop"
 
           $version = $env:VERSION
-          $portableDir = "dist/WinZip-$version-win-x64-portable"
-          $zipPath = "dist/WinZip-$version-win-x64-portable.zip"
+          $portableDir = "dist/ZipFlash-$version-win-x64-portable"
+          $zipPath = "dist/ZipFlash-$version-win-x64-portable.zip"
 
           if (Test-Path $portableDir) { Remove-Item $portableDir -Recurse -Force }
           New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
           Get-ChildItem -Path "dist/portable" -Force | Copy-Item -Destination $portableDir -Recurse -Force
 
-          # Presence of portable.flag switches WinZip to portable mode (settings.json next to the exe).
+          # Presence of portable.flag switches ZipFlash to portable mode (settings.json next to the exe).
           New-Item -ItemType File -Path (Join-Path $portableDir "portable.flag") -Force | Out-Null
 
           foreach ($doc in @("README.md", "LICENSE", "THIRD-PARTY-NOTICES.md")) {
@@ -188,16 +188,16 @@ jobs:
           try {
             $zip.Entries | ForEach-Object { Write-Host ("  {0} ({1:N0} bytes)" -f $_.FullName, $_.Length) }
             $entryNames = @($zip.Entries | ForEach-Object { $_.FullName })
-            foreach ($expected in @("WinZip.exe", "7z.exe", "7z.dll", "7zip-License.txt", "portable.flag", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md")) {
+            foreach ($expected in @("ZipFlash.exe", "7z.exe", "7z.dll", "7zip-License.txt", "portable.flag", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md")) {
               if ($entryNames -notcontains $expected) { throw "Portable zip is missing $expected at its root." }
             }
             # Windows 11 modern context menu payload (shell\build-shell.ps1 output copied to integration\).
             $normalizedEntries = @($entryNames | ForEach-Object { $_ -replace '\\', '/' })
             foreach ($expected in @(
-              "integration/WinZip.ShellExtension.dll",
+              "integration/ZipFlash.ShellExtension.dll",
               "integration/AppxManifest.xml",
-              "integration/WinZip.ShellExtension.msix",
-              "integration/WinZip.ShellExtension.cer",
+              "integration/ZipFlash.ShellExtension.msix",
+              "integration/ZipFlash.ShellExtension.cer",
               "integration/Assets/StoreLogo.png",
               "integration/Assets/Square150x150Logo.png",
               "integration/Assets/Square44x44Logo.png")) {
@@ -205,7 +205,7 @@ jobs:
             }
             if (@($zip.Entries | Where-Object { $_.FullName -like "*.pfx" }).Count -gt 0) { throw "Portable zip must not contain signing keys (*.pfx)." }
             if (@($zip.Entries | Where-Object { $_.Name -ieq "settings.json" }).Count -gt 0) { throw "Portable zip must not contain settings.json." }
-            if (@($zip.Entries | Where-Object { $_.FullName -like "*/WinZip.exe" }).Count -gt 0) { throw "Portable zip must not wrap its files in a subfolder." }
+            if (@($zip.Entries | Where-Object { $_.FullName -like "*/ZipFlash.exe" }).Count -gt 0) { throw "Portable zip must not wrap its files in a subfolder." }
           } finally {
             $zip.Dispose()
           }
@@ -262,10 +262,10 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
 
-          $setup = "dist\WinZip-$env:VERSION-win-x64-setup.exe"
+          $setup = "dist\ZipFlash-$env:VERSION-win-x64-setup.exe"
           if (Test-Path $setup) { Remove-Item $setup -Force }
 
-          & $env:ISCC "installer\winzip.iss" "/DAppVersion=$env:VERSION"
+          & $env:ISCC "installer\zipflash.iss" "/DAppVersion=$env:VERSION"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
           if (-not (Test-Path $setup -PathType Leaf)) { throw "Installer was not produced at $setup." }
           Write-Host "Built $setup ($((Get-Item $setup).Length) bytes)"
@@ -276,7 +276,7 @@ jobs:
           $ErrorActionPreference = "Stop"
 
           $version = $env:VERSION
-          $lines = foreach ($name in @("WinZip-$version-win-x64-portable.zip", "WinZip-$version-win-x64-setup.exe")) {
+          $lines = foreach ($name in @("ZipFlash-$version-win-x64-portable.zip", "ZipFlash-$version-win-x64-setup.exe")) {
             $path = Join-Path "dist" $name
             if (-not (Test-Path $path -PathType Leaf)) { throw "Missing release artifact: $path" }
             $hash = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -293,10 +293,10 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: WinZip-${{ env.VERSION }}-win-x64
+          name: ZipFlash-${{ env.VERSION }}-win-x64
           path: |
-            dist/WinZip-${{ env.VERSION }}-win-x64-portable.zip
-            dist/WinZip-${{ env.VERSION }}-win-x64-setup.exe
+            dist/ZipFlash-${{ env.VERSION }}-win-x64-portable.zip
+            dist/ZipFlash-${{ env.VERSION }}-win-x64-setup.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
@@ -311,8 +311,8 @@ jobs:
           $version = $env:VERSION
           $tag = $env:TAG
           $assets = @(
-            "dist\WinZip-$version-win-x64-portable.zip",
-            "dist\WinZip-$version-win-x64-setup.exe",
+            "dist\ZipFlash-$version-win-x64-portable.zip",
+            "dist\ZipFlash-$version-win-x64-setup.exe",
             "dist\SHA256SUMS.txt"
           )
           foreach ($asset in $assets) {
@@ -328,7 +328,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "gh release upload failed with exit code $LASTEXITCODE." }
           } else {
             Write-Host "Creating release $tag at $env:GITHUB_SHA."
-            gh release create $tag @assets --title "WinZip $version" --generate-notes --target $env:GITHUB_SHA
+            gh release create $tag @assets --title "ZipFlash $version" --generate-notes --target $env:GITHUB_SHA
             if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE." }
           }
 

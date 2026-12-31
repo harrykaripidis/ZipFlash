@@ -22,7 +22,7 @@ jobs:
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
       # Core tests use this if set; otherwise they walk up to tools\7zip\7z.exe.
-      WINZIP_7Z: '${{ github.workspace }}\tools\7zip\7z.exe'
+      ZIPFLASH_7Z: '${{ github.workspace }}\tools\7zip\7z.exe'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test Core
-        run: dotnet test tests/WinZip.Core.Tests/WinZip.Core.Tests.csproj -c Release --nologo
+        run: dotnet test tests/ZipFlash.Core.Tests/ZipFlash.Core.Tests.csproj -c Release --nologo
 
       - name: Build app
-        run: dotnet build src/WinZip.App/WinZip.App.csproj -c Release --nologo
+        run: dotnet build src/ZipFlash.App/ZipFlash.App.csproj -c Release --nologo

@@ -1,11 +1,11 @@
 <Project>
   <PropertyGroup>
-    <Version>1.1.0</Version>
-    <Company>WinZip Contributors</Company>
-    <Product>WinZip</Product>
-    <Authors>WinZip Contributors</Authors>
-    <Copyright>Copyright (c) 2026 WinZip Contributors</Copyright>
-    <RepositoryUrl>https://github.com/harrykaripidis/WinZip</RepositoryUrl>
+    <Version>1.1.1</Version>
+    <Company>ZipFlash Contributors</Company>
+    <Product>ZipFlash</Product>
+    <Authors>ZipFlash Contributors</Authors>
+    <Copyright>Copyright (c) 2026 ZipFlash Contributors</Copyright>
+    <RepositoryUrl>https://github.com/harrykaripidis/ZipFlash</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <NeutralLanguage>en-US</NeutralLanguage>

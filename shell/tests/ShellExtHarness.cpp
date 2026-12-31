@@ -1,11 +1,11 @@
-// ShellExtHarness.exe - test harness for WinZip.ShellExtension.dll (IExplorerCommand).
+// ShellExtHarness.exe - test harness for ZipFlash.ShellExtension.dll (IExplorerCommand).
 //
 // Modes:
-//   ShellExtHarness.exe --dll <WinZip.ShellExtension.dll> --stub-exe <stub\WinZip.exe>
+//   ShellExtHarness.exe --dll <ZipFlash.ShellExtension.dll> --stub-exe <stub\ZipFlash.exe>
 //                       --stub-log <stub-invocations.log> --samples <samples dir> --work <scratch dir>
 //       Loads the DLL directly (LoadLibrary + DllGetClassObject -> IClassFactory -> IExplorerCommand),
 //       builds synthetic IShellItemArrays for real files/folders and asserts titles, flags, states,
-//       icons and the exact argv WinZip.exe receives on Invoke (captured by the stub executable).
+//       icons and the exact argv ZipFlash.exe receives on Invoke (captured by the stub executable).
 //
 //   ShellExtHarness.exe --cocreate [--archive <archive path>]
 //       Tries packaged COM activation of the registered CLSID (CoCreateInstance) and prints the
@@ -28,8 +28,8 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 
-// {B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31}
-const GUID kClsid = {0xB7C2E7A4, 0x6D3F, 0x4F1B, {0x9E, 0x2A, 0x5C, 0x8D, 0x1F, 0x0A, 0x7B, 0x31}};
+// {C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}
+const GUID kClsid = {0xC4F1D2B8, 0x7A55, 0x4E63, {0x9B, 0x0D, 0x2F, 0x6E, 0x8A, 0x1C, 0x5D, 0x42}};
 
 std::string Utf8(const std::wstring& text) {
     if (text.empty()) return {};
@@ -432,7 +432,7 @@ void InvokeAndExpect(const std::wstring& logPath, IExplorerCommand* command, ISh
         return;
     }
     if (blocks.size() <= before) {
-        Check(false, what + L": WinZip.exe was launched", L"no invocation recorded by the stub within 10s");
+        Check(false, what + L": ZipFlash.exe was launched", L"no invocation recorded by the stub within 10s");
         return;
     }
 
@@ -459,7 +459,7 @@ std::wstring QueryTitlesAndExpect(ComPtr<IExplorerCommand>& root, IShellItemArra
     RootInfo info;
     const HRESULT hr = Inspect(root, items, info);
     Check(SUCCEEDED(hr), label + L": menu inspection succeeds", HrString(hr));
-    Check(info.title == L"WinZip", label + L": root title is 'WinZip'", info.title);
+    Check(info.title == L"ZipFlash", label + L": root title is 'ZipFlash'", info.title);
     const std::vector<std::wstring> actual = ChildTitles(info);
     Check(actual == expectedTitles, label + L": children = [" + Join(expectedTitles) + L"]",
           L"got [" + Join(actual) + L"]");
@@ -476,7 +476,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
     SetConsoleOutputCP(CP_UTF8);
 
     HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    Print(L"== WinZip.ShellExtension.dll COM harness ==");
+    Print(L"== ZipFlash.ShellExtension.dll COM harness ==");
     Print(L"DLL:     " + dllPath);
     Print(L"Stub:    " + stubExe);
     Print(L"Samples: " + samplesDir);
@@ -529,8 +529,8 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
 
         RootInfo info;
         Inspect(root, archiveItems.Get(), info);
-        Check(info.title == L"WinZip", L"Root GetTitle = 'WinZip'", info.title);
-        Check(info.tooltip == L"WinZip archive tools", L"Root GetToolTip = 'WinZip archive tools'", info.tooltip);
+        Check(info.title == L"ZipFlash", L"Root GetTitle = 'ZipFlash'", info.title);
+        Check(info.tooltip == L"ZipFlash archive tools", L"Root GetToolTip = 'ZipFlash archive tools'", info.tooltip);
         Check(info.flags == ECF_HASSUBCOMMANDS, L"Root GetFlags = ECF_HASSUBCOMMANDS", std::to_wstring(info.flags));
         Check(info.state == ECS_ENABLED, L"Root GetState = ECS_ENABLED for the archive", std::to_wstring(info.state));
         Check(info.icon == stubExe + L",0", L"Root GetIcon resolves HKCU InstallPath -> '<exe>,0'", info.icon);
@@ -557,14 +557,14 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({archive}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Extract here with WinZip", L"Extract to folder\u2026", L"Open with WinZip", L"Compress with WinZip\u2026"},
+        QueryTitlesAndExpect(root, items.Get(), {L"Extract here with ZipFlash", L"Extract to folder\u2026", L"Open with ZipFlash", L"Compress with ZipFlash\u2026"},
                              L"Archive", &info);
         for (const ChildInfo& child : info.children) {
             Check(child.state == ECS_ENABLED, L"Child '" + child.title + L"' state = ECS_ENABLED", std::to_wstring(child.state));
             Check(child.flags == ECF_DEFAULT, L"Child '" + child.title + L"' flags = ECF_DEFAULT", std::to_wstring(child.flags));
         }
-        Check(info.children.size() == 4 && info.children[0].title == L"Extract here with WinZip" && info.children[0].flags == ECF_DEFAULT,
-              L"Extract here with WinZip is the first (default) child");
+        Check(info.children.size() == 4 && info.children[0].title == L"Extract here with ZipFlash" && info.children[0].flags == ECF_DEFAULT,
+              L"Extract here with ZipFlash is the first (default) child");
         // Icon of children.
         PWSTR icon = nullptr;
         if (!info.children.empty()) {
@@ -574,15 +574,15 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         }
 
         if (info.children.size() == 4) {
-            InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Extract here with WinZip",
+            InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Extract here with ZipFlash",
                             {L"--extract-here", archive});
             InvokeAndExpect(stubLog, info.children[1].command.Get(), items.Get(), L"Extract to folder",
                             {L"--extract", archive});
-            InvokeAndExpect(stubLog, info.children[2].command.Get(), items.Get(), L"Open with WinZip", {archive});
-            InvokeAndExpect(stubLog, info.children[3].command.Get(), items.Get(), L"Compress with WinZip (archive)",
+            InvokeAndExpect(stubLog, info.children[2].command.Get(), items.Get(), L"Open with ZipFlash", {archive});
+            InvokeAndExpect(stubLog, info.children[3].command.Get(), items.Get(), L"Compress with ZipFlash (archive)",
                             {L"--compress", archive});
             // Invoke without the cached item array: the child falls back to the snapshot captured at enumeration.
-            InvokeAndExpect(stubLog, info.children[0].command.Get(), nullptr, L"Extract here with WinZip (null items, snapshot fallback)",
+            InvokeAndExpect(stubLog, info.children[0].command.Get(), nullptr, L"Extract here with ZipFlash (null items, snapshot fallback)",
                             {L"--extract-here", archive});
         }
     }
@@ -595,7 +595,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({spacedArchive}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Extract here with WinZip", L"Extract to folder\u2026", L"Open with WinZip", L"Compress with WinZip\u2026"},
+        QueryTitlesAndExpect(root, items.Get(), {L"Extract here with ZipFlash", L"Extract to folder\u2026", L"Open with ZipFlash", L"Compress with ZipFlash\u2026"},
                              L"Spaced .7z", &info);
         if (info.children.size() == 4) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Spaced archive extract-here",
@@ -613,7 +613,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({txtFile}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Plain .txt", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Plain .txt", &info);
         if (!info.children.empty()) {
             Check(info.children[0].state == ECS_ENABLED, L"Compress child is enabled", std::to_wstring(info.children[0].state));
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress plain file", {L"--compress", txtFile});
@@ -628,7 +628,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({folder}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Folder selection", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Folder selection", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress folder", {L"--compress", folder});
         }
@@ -644,7 +644,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({folder}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Folder selection (parent view)", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Folder selection (parent view)", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress folder (parent view)", {L"--compress", folder});
         }
@@ -660,7 +660,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({folder}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress this folder with WinZip\u2026"}, L"Background", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress this folder with ZipFlash\u2026"}, L"Background", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress this folder", {L"--compress", folder});
         }
@@ -676,8 +676,8 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         RootInfo info;
         Inspect(root, nullptr, info);
         const std::vector<std::wstring> titles = ChildTitles(info);
-        Check(titles == std::vector<std::wstring>{L"Compress this folder with WinZip\u2026"},
-              L"Empty array + site -> 'Compress this folder with WinZip…'", L"got [" + Join(titles) + L"]");
+        Check(titles == std::vector<std::wstring>{L"Compress this folder with ZipFlash\u2026"},
+              L"Empty array + site -> 'Compress this folder with ZipFlash…'", L"got [" + Join(titles) + L"]");
         Check(info.state == ECS_ENABLED, L"Root enabled for empty array + site", std::to_wstring(info.state));
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), nullptr, L"Compress this folder (empty array fallback)",
@@ -696,8 +696,8 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         RootInfo info;
         Inspect(root, emptyArray.Get(), info);
         const std::vector<std::wstring> titles = ChildTitles(info);
-        Check(info.state == ECS_ENABLED && titles == std::vector<std::wstring>{L"Compress this folder with WinZip\u2026"},
-              L"Empty array without site -> 'Compress this folder with WinZip…'", L"got [" + Join(titles) + L"]");
+        Check(info.state == ECS_ENABLED && titles == std::vector<std::wstring>{L"Compress this folder with ZipFlash\u2026"},
+              L"Empty array without site -> 'Compress this folder with ZipFlash…'", L"got [" + Join(titles) + L"]");
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), emptyArray.Get(), L"Compress this folder (no path fallback)",
                             {L"--compress"});
@@ -719,7 +719,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({archive, txtFile, folder}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Multi-select", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Multi-select", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress multi-select",
                             {L"--compress", archive, txtFile, folder});
@@ -734,7 +734,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({archive, archive7z}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Two archives", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Two archives", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress two archives",
                             {L"--compress", archive, archive7z});
@@ -749,7 +749,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({spacedDir, txtFile, spacedArchive}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Multi folders/files", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Multi folders/files", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress spaced paths",
                             {L"--compress", spacedDir, txtFile, spacedArchive});
@@ -764,7 +764,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({fakeZipFolder}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Folder named *.zip", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Folder named *.zip", &info);
     }
 
     // -----------------------------------------------------------------------
@@ -775,7 +775,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         ComPtr<IShellItemArray> items;
         BuildItemArray({L"C:\\"}, items);
         RootInfo info;
-        QueryTitlesAndExpect(root, items.Get(), {L"Compress with WinZip\u2026"}, L"Drive root", &info);
+        QueryTitlesAndExpect(root, items.Get(), {L"Compress with ZipFlash\u2026"}, L"Drive root", &info);
         if (!info.children.empty()) {
             InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Compress drive root", {L"--compress", L"C:\\"});
         }
@@ -795,7 +795,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
         };
         const wchar_t* plainNames[] = {L"a.txt", L"a.exe", L"a.pdf", L"a.001", L"a.rar.txt", L"a.zip.part", L"a.docx", L"noextension"};
 
-        const std::vector<std::wstring> archiveTitles = {L"Extract here with WinZip", L"Extract to folder\u2026", L"Open with WinZip", L"Compress with WinZip\u2026"};
+        const std::vector<std::wstring> archiveTitles = {L"Extract here with ZipFlash", L"Extract to folder\u2026", L"Open with ZipFlash", L"Compress with ZipFlash\u2026"};
         int archiveOk = 0, archiveBad = 0;
         std::wstring archiveFailures;
         for (const wchar_t* name : archiveNames) {
@@ -827,7 +827,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
             CreateRoot(root);
             RootInfo info;
             Inspect(root, items.Get(), info);
-            if (ChildTitles(info) == std::vector<std::wstring>{L"Compress with WinZip\u2026"}) ++plainOk;
+            if (ChildTitles(info) == std::vector<std::wstring>{L"Compress with ZipFlash\u2026"}) ++plainOk;
             else {
                 ++plainBad;
                 plainFailures += std::wstring(name) + L" ";
@@ -841,7 +841,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
     Print(L"\n[Test] Non-archive selection hides extract children via ECS_HIDDEN");
     {
         // Enumerate children for an archive selection, then ask the extract child about a text file:
-        // it must report ECS_HIDDEN (and refuse to launch WinZip).
+        // it must report ECS_HIDDEN (and refuse to launch ZipFlash).
         ComPtr<IExplorerCommand> root;
         CreateRoot(root);
         ComPtr<IShellItemArray> archiveItems, txtItems;
@@ -857,7 +857,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
             HRESULT invokeHr = info.children[0].command->Invoke(txtItems.Get(), nullptr);
             std::this_thread::sleep_for(std::chrono::milliseconds(300));
             Check(FAILED(invokeHr) && ReadStubBlocks(stubLog).size() == before,
-                  L"Extract child Invoke on a non-archive fails without launching WinZip", HrString(invokeHr));
+                  L"Extract child Invoke on a non-archive fails without launching ZipFlash", HrString(invokeHr));
         }
     }
 
@@ -894,7 +894,7 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
                     if (skipped) {
                         PWSTR title = nullptr;
                         skipped->GetTitle(items.Get(), &title);
-                        if (!title || std::wstring(title) != L"Open with WinZip") allOk = false;
+                        if (!title || std::wstring(title) != L"Open with ZipFlash") allOk = false;
                         CoTaskMemFree(title);
                     }
                     if (clone->Reset() != S_OK) allOk = false;
@@ -906,15 +906,15 @@ int RunSuite(const std::wstring& dllPath, const std::wstring& stubExe, const std
     }
 
     // -----------------------------------------------------------------------
-    Print(L"\n[Test] Registry lookup order for WinZip.exe");
+    Print(L"\n[Test] Registry lookup order for ZipFlash.exe");
     {
-        // The harness runs with HKCU\Software\WinZip\InstallPath = stub exe (set by test-shell.ps1).
+        // The harness runs with HKCU\Software\ZipFlash\InstallPath = stub exe (set by test-shell.ps1).
         ComPtr<IExplorerCommand> root;
         CreateRoot(root);
         PWSTR icon = nullptr;
         root->GetIcon(nullptr, &icon);
         Check(icon != nullptr && std::wstring(icon) == stubExe + L",0",
-              L"InstallPath as full exe path resolves (HKCU\\Software\\WinZip)", icon ? icon : L"nullptr");
+              L"InstallPath as full exe path resolves (HKCU\\Software\\ZipFlash)", icon ? icon : L"nullptr");
         CoTaskMemFree(icon);
     }
 
@@ -970,19 +970,19 @@ int RunCoCreate(const std::wstring& archive, const std::wstring& stubLog) {
     RootInfo info;
     HRESULT inspectHr = Inspect(command, items.Get(), info);
     Check(SUCCEEDED(inspectHr), L"Inspect surrogate-hosted command", HrString(inspectHr));
-    Check(info.title == L"WinZip", L"Root title via surrogate = 'WinZip'", info.title);
-    Check(info.tooltip == L"WinZip archive tools", L"Root tooltip via surrogate = 'WinZip archive tools'", info.tooltip);
+    Check(info.title == L"ZipFlash", L"Root title via surrogate = 'ZipFlash'", info.title);
+    Check(info.tooltip == L"ZipFlash archive tools", L"Root tooltip via surrogate = 'ZipFlash archive tools'", info.tooltip);
     Check(info.state == ECS_ENABLED, L"Root state via surrogate = ECS_ENABLED", std::to_wstring(info.state));
     const std::vector<std::wstring> titles = ChildTitles(info);
     Print(L"  Subcommands: [" + Join(titles) + L"]");
-    Check(titles == std::vector<std::wstring>{L"Extract here with WinZip", L"Extract to folder\u2026", L"Open with WinZip", L"Compress with WinZip\u2026"},
+    Check(titles == std::vector<std::wstring>{L"Extract here with ZipFlash", L"Extract to folder\u2026", L"Open with ZipFlash", L"Compress with ZipFlash\u2026"},
           L"Surrogate returns the 4 archive subcommands");
     Print(L"  Icon: " + info.icon);
 
     if (!stubLog.empty() && !archive.empty() && info.children.size() == 4) {
-        InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Surrogate 'Extract here with WinZip'",
+        InvokeAndExpect(stubLog, info.children[0].command.Get(), items.Get(), L"Surrogate 'Extract here with ZipFlash'",
                         {L"--extract-here", archive});
-        InvokeAndExpect(stubLog, info.children[3].command.Get(), items.Get(), L"Surrogate 'Compress with WinZip'",
+        InvokeAndExpect(stubLog, info.children[3].command.Get(), items.Get(), L"Surrogate 'Compress with ZipFlash'",
                         {L"--compress", archive});
     }
 

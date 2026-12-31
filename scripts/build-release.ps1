@@ -1,34 +1,34 @@
 <#
 .SYNOPSIS
-    Builds the WinZip release artifacts locally: portable ZIP, Inno Setup installer, and SHA256SUMS.txt.
+    Builds the ZipFlash release artifacts locally: portable ZIP, Inno Setup installer, and SHA256SUMS.txt.
 
 .DESCRIPTION
     Runs the Core tests (unless -SkipTests), builds the Windows 11 shell extension and its sparse
     package (shell\build-shell.ps1 -> dist\shell\integration, copied to dist\portable\integration),
     publishes the WPF app as a self-contained single-file win-x64 build into dist\portable, assembles
-    the portable package in dist\WinZip-<Version>-win-x64-portable (with portable.flag, integration\
-    and the documentation files), zips it, compiles installer\winzip.iss with Inno Setup 6, and writes
+    the portable package in dist\ZipFlash-<Version>-win-x64-portable (with portable.flag, integration\
+    and the documentation files), zips it, compiles installer\zipflash.iss with Inno Setup 6, and writes
     dist\SHA256SUMS.txt.
 
 .PARAMETER Version
     Release version, for example 1.1.0. A leading "v" is stripped.
 
 .PARAMETER SkipTests
-    Skip running the WinZip.Core test suite.
+    Skip running the ZipFlash.Core test suite.
 
 .PARAMETER InnoSetup
     Path to ISCC.exe (Inno Setup 6 compiler). Defaults to the per-user Inno Setup 6 install location.
 
 .EXAMPLE
-    pwsh -File scripts\build-release.ps1 -Version 1.0.0
+    pwsh -File scripts\build-release.ps1 -Version 1.1.1
 
 .EXAMPLE
-    pwsh -File scripts\build-release.ps1 -Version 1.0.0 -SkipTests
+    pwsh -File scripts\build-release.ps1 -Version 1.1.1 -SkipTests
 #>
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.1.1",
     [switch]$SkipTests,
     [string]$InnoSetup = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
 )
@@ -45,13 +45,13 @@ function Write-Step {
 $repoRoot     = Split-Path -Parent $PSScriptRoot
 $distDir      = Join-Path $repoRoot "dist"
 $publishDir   = Join-Path $distDir "portable"
-$appProject   = Join-Path $repoRoot "src\WinZip.App\WinZip.App.csproj"
-$testsProject = Join-Path $repoRoot "tests\WinZip.Core.Tests\WinZip.Core.Tests.csproj"
-$issScript    = Join-Path $repoRoot "installer\winzip.iss"
+$appProject   = Join-Path $repoRoot "src\ZipFlash.App\ZipFlash.App.csproj"
+$testsProject = Join-Path $repoRoot "tests\ZipFlash.Core.Tests\ZipFlash.Core.Tests.csproj"
+$issScript    = Join-Path $repoRoot "installer\zipflash.iss"
 $shellBuild   = Join-Path $repoRoot "shell\build-shell.ps1"
 $shellInteg   = Join-Path $distDir "shell\integration"
 $shellFiles   = @(
-    "WinZip.ShellExtension.dll", "AppxManifest.xml", "WinZip.ShellExtension.msix", "WinZip.ShellExtension.cer",
+    "ZipFlash.ShellExtension.dll", "AppxManifest.xml", "ZipFlash.ShellExtension.msix", "ZipFlash.ShellExtension.cer",
     "Assets\StoreLogo.png", "Assets\Square150x150Logo.png", "Assets\Square44x44Logo.png"
 )
 
@@ -60,10 +60,10 @@ if ($Version -notmatch '^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$') {
     throw "Invalid version '$Version'. Expected a semantic version such as 1.0.0."
 }
 
-$portableName = "WinZip-$Version-win-x64-portable"
+$portableName = "ZipFlash-$Version-win-x64-portable"
 $portableDir  = Join-Path $distDir $portableName
 $portableZip  = Join-Path $distDir "$portableName.zip"
-$setupName    = "WinZip-$Version-win-x64-setup.exe"
+$setupName    = "ZipFlash-$Version-win-x64-setup.exe"
 $setupExe     = Join-Path $distDir $setupName
 $checksums    = Join-Path $distDir "SHA256SUMS.txt"
 
@@ -97,13 +97,13 @@ if (-not (Test-Path -LiteralPath $iscc -PathType Leaf)) {
 }
 
 # Let the Core tests find the bundled 7-Zip engine (they also walk up to tools\7zip\7z.exe).
-if ([string]::IsNullOrWhiteSpace($env:WINZIP_7Z)) {
-    $env:WINZIP_7Z = Join-Path $repoRoot "tools\7zip\7z.exe"
+if ([string]::IsNullOrWhiteSpace($env:ZIPFLASH_7Z)) {
+    $env:ZIPFLASH_7Z = Join-Path $repoRoot "tools\7zip\7z.exe"
 }
 
 Push-Location $repoRoot
 try {
-    Write-Host "WinZip $Version release build" -ForegroundColor White
+    Write-Host "ZipFlash $Version release build" -ForegroundColor White
     Write-Host "Repository: $repoRoot"
     Write-Host "ISCC:       $iscc"
 
@@ -128,7 +128,7 @@ try {
     }
 
     # --- 2. Publish ----------------------------------------------------------
-    Write-Step "Publishing WinZip $Version to dist\portable (win-x64, self-contained, single-file)"
+    Write-Step "Publishing ZipFlash $Version to dist\portable (win-x64, self-contained, single-file)"
     if (Test-Path -LiteralPath $publishDir) { Remove-Item -LiteralPath $publishDir -Recurse -Force }
     & dotnet publish $appProject -c Release -r win-x64 --self-contained true `
         -p:PublishSingleFile=true `
@@ -144,25 +144,25 @@ try {
     Get-ChildItem -LiteralPath $publishDir -Filter *.pdb -File -ErrorAction SilentlyContinue | Remove-Item -Force
 
     # Safety net: with PublishSingleFile + IncludeNativeLibrariesForSelfExtract, the 7z Content items
-    # are absorbed into WinZip.exe unless WinZip.App.csproj marks them ExcludeFromSingleFile="true".
+    # are absorbed into ZipFlash.exe unless ZipFlash.App.csproj marks them ExcludeFromSingleFile="true".
     # Restore them from tools\7zip so the portable package and installer stay complete.
     foreach ($name in @("7z.exe", "7z.dll", "7zip-License.txt")) {
         $dest = Join-Path $publishDir $name
         if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) {
             $sourceName = if ($name -eq "7zip-License.txt") { "License.txt" } else { $name }
             Copy-Item -LiteralPath (Join-Path $repoRoot "tools\7zip\$sourceName") -Destination $dest -Force
-            Write-Warning "dist\portable\$name was missing from the publish output; copied it from tools\7zip. Add ExcludeFromSingleFile=`"true`" to the 7z Content items in src\WinZip.App\WinZip.App.csproj so 7z is not bundled into WinZip.exe."
+            Write-Warning "dist\portable\$name was missing from the publish output; copied it from tools\7zip. Add ExcludeFromSingleFile=`"true`" to the 7z Content items in src\ZipFlash.App\ZipFlash.App.csproj so 7z is not bundled into ZipFlash.exe."
         }
     }
 
-    foreach ($name in @("WinZip.exe", "7z.exe", "7z.dll", "7zip-License.txt")) {
+    foreach ($name in @("ZipFlash.exe", "7z.exe", "7z.dll", "7zip-License.txt")) {
         $path = Join-Path $publishDir $name
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-            throw "Publish output is missing $name (expected at $path). Check the Content items in src\WinZip.App\WinZip.App.csproj."
+            throw "Publish output is missing $name (expected at $path). Check the Content items in src\ZipFlash.App\ZipFlash.App.csproj."
         }
     }
 
-    # Windows 11 modern context menu: WinZip.exe + integration\ (shell extension DLL, sparse package,
+    # Windows 11 modern context menu: ZipFlash.exe + integration\ (shell extension DLL, sparse package,
     # manifest, assets, public certificate). The signing key (dist\shell\*.pfx) is intentionally NOT copied.
     Write-Step "Copying the shell extension into dist\portable\integration"
     $portableIntegration = Join-Path $publishDir "integration"
@@ -184,7 +184,7 @@ try {
     New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
     Get-ChildItem -LiteralPath $publishDir -Force | Copy-Item -Destination $portableDir -Recurse -Force
 
-    # Presence of portable.flag switches WinZip to portable mode (settings.json next to the exe).
+    # Presence of portable.flag switches ZipFlash to portable mode (settings.json next to the exe).
     New-Item -ItemType File -Path (Join-Path $portableDir "portable.flag") -Force | Out-Null
 
     foreach ($doc in @("README.md", "LICENSE", "THIRD-PARTY-NOTICES.md")) {

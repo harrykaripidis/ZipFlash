@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders the WinZip SVG logo assets to PNG/ICO using a headless Chromium browser (Edge/Chrome).
+"""Renders the ZipFlash SVG logo assets to PNG/ICO using a headless Chromium browser (Edge/Chrome).
 
 Usage: python scripts/make_icons.py
 Requires: Pillow, Microsoft Edge or Google Chrome.

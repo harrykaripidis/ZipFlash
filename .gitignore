@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# WinZip .gitignore
+# ZipFlash .gitignore
 # Note: bundled 7-Zip binaries (tools/7zip/*.exe, tools/7zip/*.dll) and all
 # assets under assets/ are intentionally tracked and must not be ignored.
 # ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-# App-local state (portable mode writes these next to WinZip.exe)
+# App-local state (portable mode writes these next to ZipFlash.exe)
 portable.flag
 settings.json
 settings.json.tmp

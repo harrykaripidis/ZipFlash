@@ -1,27 +1,27 @@
 <#
 .SYNOPSIS
-    Developer helper: register, unregister or inspect the WinZip Windows 11 modern context menu package.
+    Developer helper: register, unregister or inspect the ZipFlash Windows 11 modern context menu package.
 
 .DESCRIPTION
-    The modern "WinZip" cascade is delivered as the sparse package "WinZip.ShellExtension". Its external
-    location must be the folder that contains WinZip.exe and the integration\ folder produced by
-    shell\build-shell.ps1 (for example C:\Program Files\WinZip, a portable folder, or dist\portable
+    The modern "ZipFlash" cascade is delivered as the sparse package "ZipFlash.ShellExtension". Its external
+    location must be the folder that contains ZipFlash.exe and the integration\ folder produced by
+    shell\build-shell.ps1 (for example C:\Program Files\ZipFlash, a portable folder, or dist\portable
     after scripts\build-release.ps1).
 
     Registration (default):
-      1. Tries the signed sparse MSIX:  Add-AppxPackage -Path <app>\integration\WinZip.ShellExtension.msix -ExternalLocation <app>
+      1. Tries the signed sparse MSIX:  Add-AppxPackage -Path <app>\integration\ZipFlash.ShellExtension.msix -ExternalLocation <app>
          This requires the shipped certificate to be trusted machine-wide (LocalMachine\TrustedPeople +
-         LocalMachine\Root, as done by the admin installer) and is what WinZip.exe --register-integration does.
+         LocalMachine\Root, as done by the admin installer) and is what ZipFlash.exe --register-integration does.
       2. If that fails and Developer Mode is enabled, falls back to loose registration:
          Add-AppxPackage -Register <app>\integration\AppxManifest.xml -ExternalLocation <app>
 
     No administrator rights are needed for -Unregister, -Status, or for loose registration with Developer Mode.
 
 .PARAMETER AppDir
-    Folder containing WinZip.exe and integration\. Defaults to <repo>\dist\portable.
+    Folder containing ZipFlash.exe and integration\. Defaults to <repo>\dist\portable.
 
 .PARAMETER Unregister
-    Removes WinZip.ShellExtension for the current user (Get-AppxPackage ... | Remove-AppxPackage).
+    Removes ZipFlash.ShellExtension for the current user (Get-AppxPackage ... | Remove-AppxPackage).
 
 .PARAMETER Status
     Prints the package registration and the PackagedCom class registration.
@@ -33,7 +33,7 @@
     Only try the signed MSIX (fail if the certificate is not trusted machine-wide).
 
 .EXAMPLE
-    pwsh -NoProfile -File shell\register-shell.ps1 -AppDir "C:\Program Files\WinZip"
+    pwsh -NoProfile -File shell\register-shell.ps1 -AppDir "C:\Program Files\ZipFlash"
 
 .EXAMPLE
     pwsh -NoProfile -File shell\register-shell.ps1 -Status
@@ -54,8 +54,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$packageName = "WinZip.ShellExtension"
-$clsid = "{B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31}"
+$packageName = "ZipFlash.ShellExtension"
+$clsid = "{C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $AppDir) { $AppDir = Join-Path $repoRoot "dist\portable" }
 
@@ -104,13 +104,13 @@ if ($Unregister) {
 
 $AppDir = [System.IO.Path]::GetFullPath($AppDir)
 $integrationDir = Join-Path $AppDir "integration"
-$msixPath = Join-Path $integrationDir "WinZip.ShellExtension.msix"
+$msixPath = Join-Path $integrationDir "ZipFlash.ShellExtension.msix"
 $manifestPath = Join-Path $integrationDir "AppxManifest.xml"
-if (-not (Test-Path -LiteralPath (Join-Path $AppDir "WinZip.exe") -PathType Leaf)) {
-    Write-Warning "WinZip.exe was not found in '$AppDir'. The sparse package expects it at the external location."
+if (-not (Test-Path -LiteralPath (Join-Path $AppDir "ZipFlash.exe") -PathType Leaf)) {
+    Write-Warning "ZipFlash.exe was not found in '$AppDir'. The sparse package expects it at the external location."
 }
 if (-not (Test-Path -LiteralPath $msixPath -PathType Leaf) -and -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
-    throw "Neither $msixPath nor $manifestPath exists. Run shell\build-shell.ps1 and copy dist\shell\integration next to WinZip.exe first."
+    throw "Neither $msixPath nor $manifestPath exists. Run shell\build-shell.ps1 and copy dist\shell\integration next to ZipFlash.exe first."
 }
 
 $registered = $false

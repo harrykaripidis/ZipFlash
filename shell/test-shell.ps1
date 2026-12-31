@@ -1,20 +1,20 @@
 <#
 .SYNOPSIS
-    Builds and runs the WinZip Windows 11 shell extension tests (COM harness + optional sparse package test).
+    Builds and runs the ZipFlash Windows 11 shell extension tests (COM harness + optional sparse package test).
 
 .DESCRIPTION
-    1. Builds dist\shell\ (WinZip.ShellExtension.dll + integration layout) unless -SkipBuild.
-    2. Compiles shell\tests\WinZipStub.cpp (a stand-in WinZip.exe that logs its argv) and
+    1. Builds dist\shell\ (ZipFlash.ShellExtension.dll + integration layout) unless -SkipBuild.
+    2. Compiles shell\tests\ZipFlashStub.cpp (a stand-in ZipFlash.exe that logs its argv) and
        shell\tests\ShellExtHarness.cpp into a scratch folder under %TEMP%\opencode.
-    3. Temporarily sets HKCU\Software\WinZip\InstallPath to the stub (restored afterwards) and runs
+    3. Temporarily sets HKCU\Software\ZipFlash\InstallPath to the stub (restored afterwards) and runs
        the harness, which loads the DLL directly and checks titles, tooltip, icon, flags, states and
-       the exact argv passed to WinZip.exe for every context.
-    4. With -Package: stages a copy of WinZip.exe + integration\ in the scratch folder, registers the
+       the exact argv passed to ZipFlash.exe for every context.
+    4. With -Package: stages a copy of ZipFlash.exe + integration\ in the scratch folder, registers the
        sparse package loose (Add-AppxPackage -Register ... -ExternalLocation, needs Developer Mode),
        verifies the PackagedCom registration, runs the harness in --cocreate mode (CoCreateInstance
        through the packaged COM surrogate, including Invoke), and removes the registration again.
 
-    The tests are self-contained: no admin rights are needed and no real WinZip.exe is launched.
+    The tests are self-contained: no admin rights are needed and no real ZipFlash.exe is launched.
 
 .PARAMETER Version
     Product version passed to build-shell.ps1 (default 1.1.0).
@@ -23,7 +23,7 @@
     Reuse the existing dist\shell\build output.
 
 .PARAMETER Package
-    Also run the sparse package registration + CoCreateInstance test. Any existing WinZip.ShellExtension
+    Also run the sparse package registration + CoCreateInstance test. Any existing ZipFlash.ShellExtension
     package registration for the current user is replaced during the test and removed at the end.
 
 .PARAMETER SamplesDir
@@ -77,14 +77,14 @@ function Find-VsDevCmd {
 }
 
 $repoRoot   = Split-Path -Parent $PSScriptRoot
-$testRoot   = Join-Path ([System.IO.Path]::GetTempPath()) "opencode\winzip-shell-test"
+$testRoot   = Join-Path ([System.IO.Path]::GetTempPath()) "opencode\zipflash-shell-test"
 $binDir     = Join-Path $testRoot "bin"
 $stubDir    = Join-Path $testRoot "stub"
-$stubExe    = Join-Path $stubDir "WinZip.exe"
+$stubExe    = Join-Path $stubDir "ZipFlash.exe"
 $stubLog    = Join-Path $stubDir "stub-invocations.log"
 $harnessExe = Join-Path $binDir "ShellExtHarness.exe"
 $workDir    = Join-Path $testRoot "work"
-$dllPath    = Join-Path $repoRoot "dist\shell\integration\WinZip.ShellExtension.dll"
+$dllPath    = Join-Path $repoRoot "dist\shell\integration\ZipFlash.ShellExtension.dll"
 
 New-Item -ItemType Directory -Path $binDir, $stubDir -Force | Out-Null
 
@@ -94,16 +94,16 @@ if (-not $SkipBuild) {
     & (Join-Path $PSScriptRoot "build-shell.ps1") -Version $Version
 }
 if (-not (Test-Path -LiteralPath $dllPath -PathType Leaf)) {
-    throw "WinZip.ShellExtension.dll not found at $dllPath. Run shell\build-shell.ps1 first (or omit -SkipBuild)."
+    throw "ZipFlash.ShellExtension.dll not found at $dllPath. Run shell\build-shell.ps1 first (or omit -SkipBuild)."
 }
 
 # --- 2. Build harness + stub -------------------------------------------------
-Write-Step "Building test harness and WinZip stub"
+Write-Step "Building test harness and ZipFlash stub"
 $vsDevCmd = Find-VsDevCmd
 if (-not $vsDevCmd) { throw "VsDevCmd.bat (MSVC build tools) was not found." }
 $buildCmd = Join-Path $testRoot "build-harness.cmd"
 $harnessSource = Join-Path $PSScriptRoot "tests\ShellExtHarness.cpp"
-$stubSource = Join-Path $PSScriptRoot "tests\WinZipStub.cpp"
+$stubSource = Join-Path $PSScriptRoot "tests\ZipFlashStub.cpp"
 $cmdContent = @(
     "@echo off",
     "call `"$vsDevCmd`" -arch=x64 -host_arch=x64 -no_logo >nul",
@@ -141,7 +141,7 @@ Write-Step "Running the COM harness (LoadLibrary + DllGetClassObject + IExplorer
 if (Test-Path -LiteralPath $stubLog) { Remove-Item -LiteralPath $stubLog -Force }
 if (Test-Path -LiteralPath $workDir) { Remove-Item -LiteralPath $workDir -Recurse -Force }
 
-$registryKey = "HKCU:\Software\WinZip"
+$registryKey = "HKCU:\Software\ZipFlash"
 $keyExisted = Test-Path -LiteralPath $registryKey
 $installPathExisted = $false
 $previousInstallPath = $null
@@ -157,7 +157,7 @@ if ($keyExisted) {
 
 $exitCode = 0
 try {
-    # The DLL resolves WinZip.exe through HKCU\Software\WinZip\InstallPath; point it at the stub.
+    # The DLL resolves ZipFlash.exe through HKCU\Software\ZipFlash\InstallPath; point it at the stub.
     Set-ItemProperty -LiteralPath $registryKey -Name "InstallPath" -Value $stubExe -Type String
 
     & $harnessExe --dll $dllPath --stub-exe $stubExe --stub-log $stubLog --samples $SamplesDir --work $workDir
@@ -168,8 +168,8 @@ try {
         Write-Step "Sparse package registration + packaged COM activation (Developer Mode required)"
         $stageDir = Join-Path $testRoot "stage"
         $stageIntegration = Join-Path $stageDir "integration"
-        $packageName = "WinZip.ShellExtension"
-        $clsid = "{B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31}"
+        $packageName = "ZipFlash.ShellExtension"
+        $clsid = "{C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}"
 
         $existing = Get-AppxPackage -Name $packageName -ErrorAction SilentlyContinue
         if ($existing) {
@@ -181,7 +181,7 @@ try {
             if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force }
             New-Item -ItemType Directory -Path $stageIntegration -Force | Out-Null
             Copy-Item -Path (Join-Path $repoRoot "dist\shell\integration\*") -Destination $stageIntegration -Recurse -Force
-            Copy-Item -LiteralPath $stubExe -Destination (Join-Path $stageDir "WinZip.exe") -Force
+            Copy-Item -LiteralPath $stubExe -Destination (Join-Path $stageDir "ZipFlash.exe") -Force
 
             Add-AppxPackage -Register (Join-Path $stageIntegration "AppxManifest.xml") -ExternalLocation $stageDir -ForceUpdateFromAnyVersion -ErrorAction Stop
             $registered = Get-AppxPackage -Name $packageName -ErrorAction Stop | Select-Object -First 1
@@ -192,7 +192,7 @@ try {
             $classKey = "Registry::HKEY_CLASSES_ROOT\PackagedCom\Package\$($registered.PackageFullName)\Class\$clsid"
             $classProps = Get-ItemProperty -LiteralPath $classKey -ErrorAction Stop
             Write-Host "  PackagedCom Class: DllPath=$($classProps.DllPath) Threading=$($classProps.Threading)"
-            if ($classProps.DllPath -ne "integration\WinZip.ShellExtension.dll") { throw "Unexpected packaged DllPath '$($classProps.DllPath)'." }
+            if ($classProps.DllPath -ne "integration\ZipFlash.ShellExtension.dll") { throw "Unexpected packaged DllPath '$($classProps.DllPath)'." }
 
             Write-Host "  Running CoCreateInstance activation test (surrogate DllHost)..."
             & $harnessExe --cocreate --archive $archive --stub-log $stubLog
@@ -211,7 +211,7 @@ try {
             if ($removed) {
                 Write-Host "  Package removed; Get-AppxPackage -Name $packageName returns nothing."
             } else {
-                Write-Warning "WinZip.ShellExtension is still registered after Remove-AppxPackage."
+                Write-Warning "ZipFlash.ShellExtension is still registered after Remove-AppxPackage."
             }
         }
     }

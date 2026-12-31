@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  WinZip sparse package manifest (package identity for the Windows 11 modern context menu).
+  ZipFlash sparse package manifest (package identity for the Windows 11 modern context menu).
 
   This is an identity-only package installed with an external location (the folder that
-  contains WinZip.exe). Paths below are relative to that external location:
+  contains ZipFlash.exe). Paths below are relative to that external location:
 
-    <app>\WinZip.exe
-    <app>\integration\WinZip.ShellExtension.dll
+    <app>\ZipFlash.exe
+    <app>\integration\ZipFlash.ShellExtension.dll
     <app>\integration\Assets\*.png
 
   The same manifest is used loose (Add-AppxPackage -Register ... -ExternalLocation <app>)
-  and packed inside WinZip.ShellExtension.msix (Add-AppxPackage -Path ... -ExternalLocation <app>).
+  and packed inside ZipFlash.ShellExtension.msix (Add-AppxPackage -Path ... -ExternalLocation <app>).
   The package layout therefore mirrors the integration folder as "integration\..." inside the
   package, which is where the shell resolves the payload files from the external location.
 
@@ -27,14 +27,14 @@
   IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 com">
 
   <Identity
-    Name="WinZip.ShellExtension"
-    Publisher="CN=WinZip Contributors"
+    Name="ZipFlash.ShellExtension"
+    Publisher="CN=ZipFlash Contributors"
     Version="{{VERSION}}"
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>WinZip</DisplayName>
-    <PublisherDisplayName>WinZip Contributors</PublisherDisplayName>
+    <DisplayName>ZipFlash</DisplayName>
+    <PublisherDisplayName>ZipFlash Contributors</PublisherDisplayName>
     <Logo>integration\Assets\StoreLogo.png</Logo>
     <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
   </Properties>
@@ -54,14 +54,14 @@
 
   <Applications>
     <Application
-      Id="WinZipShellExtension"
-      Executable="WinZip.exe"
+      Id="ZipFlashShellExtension"
+      Executable="ZipFlash.exe"
       uap10:TrustLevel="mediumIL"
       uap10:RuntimeBehavior="win32App">
       <uap:VisualElements
         AppListEntry="none"
-        DisplayName="WinZip"
-        Description="WinZip archive tools"
+        DisplayName="ZipFlash"
+        Description="ZipFlash archive tools"
         BackgroundColor="transparent"
         Square150x150Logo="integration\Assets\Square150x150Logo.png"
         Square44x44Logo="integration\Assets\Square44x44Logo.png" />
@@ -71,23 +71,23 @@
         <desktop4:Extension Category="windows.fileExplorerContextMenus">
           <desktop4:FileExplorerContextMenus>
             <desktop5:ItemType Type="*">
-              <desktop5:Verb Id="0000WinZipShellExtension" Clsid="B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31" />
+              <desktop5:Verb Id="0000ZipFlashShellExtension" Clsid="C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42" />
             </desktop5:ItemType>
             <desktop5:ItemType Type="Directory">
-              <desktop5:Verb Id="0000WinZipShellExtension" Clsid="B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31" />
+              <desktop5:Verb Id="0000ZipFlashShellExtension" Clsid="C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42" />
             </desktop5:ItemType>
             <desktop5:ItemType Type="Directory\Background">
-              <desktop5:Verb Id="0000WinZipShellExtension" Clsid="B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31" />
+              <desktop5:Verb Id="0000ZipFlashShellExtension" Clsid="C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42" />
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
-        <!-- Out-of-proc COM surrogate registration for WinZip.ShellExtension.dll. -->
+        <!-- Out-of-proc COM surrogate registration for ZipFlash.ShellExtension.dll. -->
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:SurrogateServer DisplayName="WinZip Shell Extension">
+            <com:SurrogateServer DisplayName="ZipFlash Shell Extension">
               <com:Class
-                Id="B7C2E7A4-6D3F-4F1B-9E2A-5C8D1F0A7B31"
-                Path="integration\WinZip.ShellExtension.dll"
+                Id="C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42"
+                Path="integration\ZipFlash.ShellExtension.dll"
                 ThreadingModel="STA" />
             </com:SurrogateServer>
           </com:ComServer>

@@ -1,21 +1,23 @@
 <p align="center">
-  <img src="assets/logo-256.png" width="96" alt="WinZip logo">
+  <img src="assets/logo-256.png" width="96" alt="ZipFlash logo">
 </p>
 
-<h1 align="center">WinZip</h1>
+<h1 align="center">ZipFlash</h1>
 
 <p align="center">
   <strong>Fast, sleek, open-source archiving for Windows.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/harrykaripidis/WinZip/releases"><img src="https://img.shields.io/github/v/release/harrykaripidis/WinZip?style=flat-square&amp;label=release&amp;color=22c55e" alt="Latest release"></a>
+  <a href="https://github.com/harrykaripidis/ZipFlash/releases"><img src="https://img.shields.io/github/v/release/harrykaripidis/ZipFlash?style=flat-square&amp;label=release&amp;color=22c55e" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT"></a>
-  <a href="https://github.com/harrykaripidis/WinZip"><img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square&amp;logo=windows&amp;logoColor=white" alt="Platform: Windows x64"></a>
+  <a href="https://github.com/harrykaripidis/ZipFlash"><img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square&amp;logo=windows&amp;logoColor=white" alt="Platform: Windows x64"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&amp;logo=dotnet&amp;logoColor=white" alt=".NET 10"></a>
 </p>
 
-WinZip is a modern, open-source archive manager for Windows, built with **C#**, **.NET 10**, and **WPF**. It wraps the bundled **7-Zip 26.02** console engine in a sleek native interface: browse, extract, create, and maintain archives with live progress, password protection, transparent tarball support, and no clutter.
+> **Renamed:** ZipFlash was previously published as WinZip (v1.0.0 – v1.1.0) and was renamed in v1.1.1 to avoid confusion with Corel's commercial WinZip product. See [Name & trademark](#name--trademark).
+
+ZipFlash is a modern, open-source archive manager for Windows, built with **C#**, **.NET 10**, and **WPF**. It wraps the bundled **7-Zip 26.02** console engine in a sleek native interface: browse, extract, create, and maintain archives with live progress, password protection, transparent tarball support, and no clutter.
 
 ---
 
@@ -23,21 +25,21 @@ WinZip is a modern, open-source archive manager for Windows, built with **C#**, 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home-dark.png" alt="WinZip home screen in the dark theme"></td>
-    <td width="50%"><img src="docs/screenshots/archive-dark.png" alt="WinZip archive browser in the dark theme"></td>
+    <td width="50%"><img src="docs/screenshots/home-dark.png" alt="ZipFlash home screen in the dark theme"></td>
+    <td width="50%"><img src="docs/screenshots/archive-dark.png" alt="ZipFlash archive browser in the dark theme"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/create-dark.png" alt="WinZip New Archive page in the dark theme"></td>
-    <td width="50%"><img src="docs/screenshots/formats-dark.png" alt="WinZip supported formats page in the dark theme"></td>
+    <td width="50%"><img src="docs/screenshots/create-dark.png" alt="ZipFlash New Archive page in the dark theme"></td>
+    <td width="50%"><img src="docs/screenshots/formats-dark.png" alt="ZipFlash supported formats page in the dark theme"></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="WinZip home screen in the light theme" width="100%">
+  <img src="docs/screenshots/home-light.png" alt="ZipFlash home screen in the light theme" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" alt="WinZip settings: themes, extraction and compression defaults" width="100%">
+  <img src="docs/screenshots/settings-dark.png" alt="ZipFlash settings: themes, extraction and compression defaults" width="100%">
 </p>
 
 ## Features
@@ -57,16 +59,16 @@ WinZip is a modern, open-source archive manager for Windows, built with **C#**, 
 - **Edit archives** — add files or folders and delete entries in 7Z, ZIP, and TAR archives.
 - **Layered tarballs** — `.tar.gz` / `.tgz`, `.tar.bz2` / `.tbz2`, `.tar.xz` / `.txz`, and `.tar.zst` / `.tzst` are browsed and extracted as a single archive.
 - **Recent archives** — get back to the archives you worked with recently.
-- **Windows Explorer integration** — on Windows 11 a **WinZip ›** submenu appears directly in the first right-click menu (*Extract here with WinZip*, *Extract to folder…*, *Open with WinZip*, *Compress with WinZip…*) via a signed sparse MSIX shell extension; classic **Open with WinZip / Extract / Extract here / Compress** verbs are registered as fallback, and WinZip is selectable in **Open with** and **Settings → Default apps**.
+- **Windows Explorer integration** — on Windows 11 a **ZipFlash ›** submenu appears directly in the first right-click menu (*Extract here with ZipFlash*, *Extract to folder…*, *Open with ZipFlash*, *Compress with ZipFlash…*) via a signed sparse MSIX shell extension; classic **Open with ZipFlash / Extract / Extract here / Compress** verbs are registered as fallback, and ZipFlash is selectable in **Open with** and **Settings → Default apps**.
 - **Automatic updates** — checks GitHub Releases on every launch, verifies the normal Windows installer with SHA-256, and hands over to it with one click.
 - **Polished motion** — smooth page transitions, animated dialogs, sliding switches, a live progress bar, and toast notifications, all respecting Windows' animation setting.
 - **Accessible by design** — full keyboard navigation and screen-reader names on controls.
-- **Crash-safe** — unexpected errors are logged to `%TEMP%\WinZip\logs\error.log` and never take the app down.
+- **Crash-safe** — unexpected errors are logged to `%TEMP%\ZipFlash\logs\error.log` and never take the app down.
 - **JSON settings** — preferences are stored as readable JSON.
 
 ## Supported formats
 
-**40+ formats supported; create 10, open 30+ more.** WinZip supports everything the bundled 7-Zip 26.02 engine can open or create. The exact catalog lives in [`src/WinZip.Core/FormatRegistry.cs`](src/WinZip.Core/FormatRegistry.cs) and is also shown on the app's **Formats** page.
+**40+ formats supported; create 10, open 30+ more.** ZipFlash supports everything the bundled 7-Zip 26.02 engine can open or create. The exact catalog lives in [`src/ZipFlash.Core/FormatRegistry.cs`](src/ZipFlash.Core/FormatRegistry.cs) and is also shown on the app's **Formats** page.
 
 ### Create (10)
 
@@ -92,16 +94,16 @@ WinZip is a modern, open-source archive manager for Windows, built with **C#**, 
 | **Disk & file-system images** | ISO / UDF, DMG, APFS, APM, CramFS, ext2/3/4, FAT, GPT / MBR, HFS, NTFS, SquashFS, VHD / VHDX / VDI / VMDK / QCOW, split and sparse images |
 | **Other** | SWF / FLV, Base64, PE / ELF / Mach-O, UEFI / IHEX / MUB |
 
-> **RAR is extraction-only.** WinZip never creates or modifies RAR archives. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the unRAR license restriction.
+> **RAR is extraction-only.** ZipFlash never creates or modifies RAR archives. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the unRAR license restriction.
 
 ## Download
 
-Get the latest release from the [Releases page](https://github.com/harrykaripidis/WinZip/releases). Release builds target 64-bit Windows (`win-x64`).
+Get the latest release from the [Releases page](https://github.com/harrykaripidis/ZipFlash/releases). Release builds target 64-bit Windows (`win-x64`).
 
 | Asset | Description |
 | --- | --- |
-| `WinZip-1.1.0-win-x64-portable.zip` | **Portable build.** Self-contained single-file `WinZip.exe` plus `7z.exe`, `7z.dll`, and `portable.flag` (which keeps settings next to the executable). Extract anywhere and run. |
-| `WinZip-1.1.0-win-x64-setup.exe` | **Installer.** Built with Inno Setup; installs per-machine into Program Files and creates Start Menu and Desktop shortcuts. |
+| `ZipFlash-1.1.1-win-x64-portable.zip` | **Portable build.** Self-contained single-file `ZipFlash.exe` plus `7z.exe`, `7z.dll`, and `portable.flag` (which keeps settings next to the executable). Extract anywhere and run. |
+| `ZipFlash-1.1.1-win-x64-setup.exe` | **Installer.** Built with Inno Setup; installs per-machine into Program Files and creates Start Menu and Desktop shortcuts. |
 | `SHA256SUMS.txt` | SHA-256 checksums for the release assets. |
 
 ## Usage
@@ -110,7 +112,7 @@ Get the latest release from the [Releases page](https://github.com/harrykaripidi
 - **Create an archive** — drag files or folders onto the window and choose **New archive**, then pick a format, a compression preset, and optional password protection.
 - **Work inside an archive** — navigate folders with the breadcrumbs, search and sort entries, then extract everything or only the selection, test integrity, add files or folders, or delete entries (7Z, ZIP, and TAR).
 - **Passwords** — 7Z archives use AES-256 with optional file-name encryption (`-mhe=on`); ZIP archives use AES-256.
-- **From Explorer** — right-click an archive for **Open with WinZip**, **Extract with WinZip…**, or **Extract here with WinZip**; right-click any file or folder for **Compress with WinZip…**. Manage these menus and jump to Windows Default apps from **Settings → Explorer integration**.
+- **From Explorer** — right-click an archive for **Open with ZipFlash**, **Extract with ZipFlash…**, or **Extract here with ZipFlash**; right-click any file or folder for **Compress with ZipFlash…**. Manage these menus and jump to Windows Default apps from **Settings → Explorer integration**.
 
 ### Keyboard shortcuts
 
@@ -125,20 +127,20 @@ Get the latest release from the [Releases page](https://github.com/harrykaripidi
 ### Command line
 
 ```text
-WinZip.exe <archive>                 Open an archive
-WinZip.exe <file-or-folder> ...      Open the New Archive page with these items
-WinZip.exe --extract <archive>       Open an archive and show the Extract dialog
-WinZip.exe --extract-here <archive>  Extract an archive into its own folder
-WinZip.exe --compress <path> ...     Start a new archive with the items
-WinZip.exe --register-integration    Add Explorer menus + Default apps entry (current user)
-WinZip.exe --unregister-integration  Remove the Explorer menus + Default apps entry
+ZipFlash.exe <archive>                 Open an archive
+ZipFlash.exe <file-or-folder> ...      Open the New Archive page with these items
+ZipFlash.exe --extract <archive>       Open an archive and show the Extract dialog
+ZipFlash.exe --extract-here <archive>  Extract an archive into its own folder
+ZipFlash.exe --compress <path> ...     Start a new archive with the items
+ZipFlash.exe --register-integration    Add Explorer menus + Default apps entry (current user)
+ZipFlash.exe --unregister-integration  Remove the Explorer menus + Default apps entry
 ```
 
 For example:
 
 ```powershell
-WinZip.exe .\backup.7z
-WinZip.exe .\report.docx .\photos\
+ZipFlash.exe .\backup.7z
+ZipFlash.exe .\report.docx .\photos\
 ```
 
 ## Settings
@@ -147,37 +149,37 @@ Settings are saved as JSON:
 
 | Build | Location |
 | --- | --- |
-| Installed | `%APPDATA%\WinZip\settings.json` |
-| Portable | `settings.json` next to `WinZip.exe` |
+| Installed | `%APPDATA%\ZipFlash\settings.json` |
+| Portable | `settings.json` next to `ZipFlash.exe` |
 
-Portable mode is switched on by the `portable.flag` file shipped in the portable zip (or by setting `WINZIP_PORTABLE=1`). Keep the app folder together and your preferences, recent archives, and theme travel with it.
+Portable mode is switched on by the `portable.flag` file shipped in the portable zip (or by setting `ZIPFLASH_PORTABLE=1`). Keep the app folder together and your preferences, recent archives, and theme travel with it.
 
-The interface language is stored as `"Language": "en"` or `"el"` in the same settings file and can be changed any time from **Settings → Appearance → Language** (English / Ελληνικά); WinZip restarts automatically to apply the new language.
+The interface language is stored as `"Language": "en"` or `"el"` in the same settings file and can be changed any time from **Settings → Appearance → Language** (English / Ελληνικά); ZipFlash restarts automatically to apply the new language.
 
 <p align="center">
-  <img src="docs/screenshots/home-el.png" alt="WinZip in Greek (Ελληνικά)" width="100%">
+  <img src="docs/screenshots/home-el.png" alt="ZipFlash in Greek (Ελληνικά)" width="100%">
 </p>
 
 ## Explorer integration & Default apps
 
-WinZip integrates with Windows Explorer and the **Default apps** page so it's available from the first right-click menu on Windows 11 and from **Open with** everywhere:
+ZipFlash integrates with Windows Explorer and the **Default apps** page so it's available from the first right-click menu on Windows 11 and from **Open with** everywhere:
 
-- **Windows 11 top-level menu** — a **WinZip ›** submenu appears directly in the modern right-click menu (no *Show more options* needed):
-  - For an archive: **Extract here with WinZip**, **Extract to folder…**, **Open with WinZip**, **Compress with WinZip…**
-  - For files/folders or folder backgrounds: **Compress with WinZip…** (or *Compress this folder with WinZip…*)
-  - This is powered by a native `IExplorerCommand` shell extension (`WinZip.ShellExtension.dll`) shipped in a signed sparse MSIX package (`integration\WinZip.ShellExtension.msix`) — see [`shell/README.md`](shell/README.md).
-- **Classic right-click verbs (fallback / Windows 10)** — **Open with WinZip**, **Extract with WinZip…**, **Extract here with WinZip**, and **Compress with WinZip…** are registered per-user in the registry. On Windows 11 without the modern menu package they appear under **Show more options**; on Windows 10 they appear directly.
-- **Default apps / Open with** — WinZip registers its `WinZip.Archive` ProgID, an `Open with` entry and its `RegisteredApplications` capabilities, so it shows up in **Open with** and in **Settings → Apps → Default apps**. Use **Settings → Explorer integration → Open Default apps** to pick WinZip as the default for `.zip`, `.7z`, `.rar`, and the other archive types.
+- **Windows 11 top-level menu** — a **ZipFlash ›** submenu appears directly in the modern right-click menu (no *Show more options* needed):
+  - For an archive: **Extract here with ZipFlash**, **Extract to folder…**, **Open with ZipFlash**, **Compress with ZipFlash…**
+  - For files/folders or folder backgrounds: **Compress with ZipFlash…** (or *Compress this folder with ZipFlash…*)
+  - This is powered by a native `IExplorerCommand` shell extension (`ZipFlash.ShellExtension.dll`) shipped in a signed sparse MSIX package (`integration\ZipFlash.ShellExtension.msix`) — see [`shell/README.md`](shell/README.md).
+- **Classic right-click verbs (fallback / Windows 10)** — **Open with ZipFlash**, **Extract with ZipFlash…**, **Extract here with ZipFlash**, and **Compress with ZipFlash…** are registered per-user in the registry. On Windows 11 without the modern menu package they appear under **Show more options**; on Windows 10 they appear directly.
+- **Default apps / Open with** — ZipFlash registers its `ZipFlash.Archive` ProgID, an `Open with` entry and its `RegisteredApplications` capabilities, so it shows up in **Open with** and in **Settings → Apps → Default apps**. Use **Settings → Explorer integration → Open Default apps** to pick ZipFlash as the default for `.zip`, `.7z`, `.rar`, and the other archive types.
 
 The setup program registers everything automatically (including trusting the bundled self-signed package certificate in the machine's Trusted People/Root stores and installing the sparse package) and removes it on uninstall. Portable builds and Settings → **Explorer integration** register the classic verbs and best-effort register the modern menu too: without administrator rights Windows only allows the signed package to be registered after its certificate is trusted, so the loose-layout registration is used when Developer Mode is available; otherwise the classic verbs remain available under *Show more options*. Restart Explorer (or sign out and back in) after enabling the integration for the modern menu to appear.
 
 ## Automatic updates
 
-WinZip updates itself from the [GitHub Releases](https://github.com/harrykaripidis/WinZip/releases) of this repository:
+ZipFlash updates itself from the [GitHub Releases](https://github.com/harrykaripidis/ZipFlash/releases) of this repository:
 
-- **Check on every launch** — every time WinZip starts it asks GitHub for the latest release. When a newer version exists, a toast appears with a **View update** action; nothing interrupts your work and nothing installs without your click. Turn this off under **Settings → Updates** or by setting `WINZIP_NO_UPDATE_CHECK=1`.
+- **Check on every launch** — every time ZipFlash starts it asks GitHub for the latest release. When a newer version exists, a toast appears with a **View update** action; nothing interrupts your work and nothing installs without your click. Turn this off under **Settings → Updates** or by setting `ZIPFLASH_NO_UPDATE_CHECK=1`.
 - **Manual check** — use **Check now** in Settings or **Check for updates** on the About page to see the release notes and download size before updating.
-- **Always the normal installer** — updates download `WinZip-<version>-win-x64-setup.exe` (the regular Windows setup, never the portable archive), then WinZip closes and hands over to the setup program.
+- **Always the normal installer** — updates download `ZipFlash-<version>-win-x64-setup.exe` (the regular Windows setup, never the portable archive), then ZipFlash closes and hands over to the setup program.
 - **Verified downloads** — files are checked against the release's `SHA256SUMS.txt` when it is published, and nothing runs if the checksum doesn't match.
 
 ## Build from source
@@ -186,24 +188,24 @@ WinZip updates itself from the [GitHub Releases](https://github.com/harrykaripid
 
 ```powershell
 # Build the solution
-dotnet build WinZip.sln -c Release
+dotnet build ZipFlash.sln -c Release
 
 # Run the tests
-dotnet test tests/WinZip.Core.Tests/WinZip.Core.Tests.csproj -c Release
+dotnet test tests/ZipFlash.Core.Tests/ZipFlash.Core.Tests.csproj -c Release
 
 # Launch the app
-dotnet run --project src/WinZip.App/WinZip.App.csproj
+dotnet run --project src/ZipFlash.App/ZipFlash.App.csproj
 ```
 
 ### Publish a portable build
 
 ```powershell
-dotnet publish src/WinZip.App/WinZip.App.csproj -c Release -r win-x64 --self-contained true `
+dotnet publish src/ZipFlash.App/ZipFlash.App.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=false -p:PublishReadyToRun=true -o dist/portable
 ```
 
-The release build leaves the single-file executable uncompressed and ReadyToRun-compiled so WinZip opens fast (~0.7 s instead of ~1.0 s, and ~1.2 s instead of ~7.7 s on first launch). The portable ZIP and setup still compress the executable for download.
+The release build leaves the single-file executable uncompressed and ReadyToRun-compiled so ZipFlash opens fast (~0.7 s instead of ~1.0 s, and ~1.2 s instead of ~7.7 s on first launch). The portable ZIP and setup still compress the executable for download.
 
 ### Build the release packages
 
@@ -216,12 +218,12 @@ This builds the portable zip and the setup executable locally. Building the inst
 ## Project structure
 
 ```text
-WinZip/
+ZipFlash/
 ├── src/
-│   ├── WinZip.Core/            # Archive engine wrapper, format registry, update service, models, formatting
-│   └── WinZip.App/             # WPF app: views, themes, animations, services, view models
+│   ├── ZipFlash.Core/            # Archive engine wrapper, format registry, update service, models, formatting
+│   └── ZipFlash.App/             # WPF app: views, themes, animations, services, view models
 ├── tests/
-│   └── WinZip.Core.Tests/      # Automated tests for WinZip.Core (archives + update service)
+│   └── ZipFlash.Core.Tests/      # Automated tests for ZipFlash.Core (archives + update service)
 ├── tools/
 │   └── 7zip/                   # Bundled 7-Zip 26.02 engine (7z.exe, 7z.dll) + License.txt
 ├── assets/                     # Logos and application icons
@@ -243,10 +245,10 @@ Contributions are welcome. For larger changes, please open an issue first so the
 
 ## License
 
-WinZip is free and open-source software released under the [MIT License](LICENSE).
+ZipFlash is free and open-source software released under the [MIT License](LICENSE).
 
-Release builds bundle the [7-Zip](https://www.7-zip.org/) 26.02 console engine by Igor Pavlov, licensed under the GNU LGPL 2.1 or later with the unRAR restriction; RAR/RAR5 support is extraction-only. WinZip uses .NET 10 and WPF, licensed by Microsoft under the MIT License. Full details are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Release builds bundle the [7-Zip](https://www.7-zip.org/) 26.02 console engine by Igor Pavlov, licensed under the GNU LGPL 2.1 or later with the unRAR restriction; RAR/RAR5 support is extraction-only. ZipFlash uses .NET 10 and WPF, licensed by Microsoft under the MIT License. Full details are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-## Trademark note
+## Name & trademark
 
-WinZip is an independent open-source project and is not affiliated with Corel Corporation or the commercial WinZip product. "WinZip" is used here as the project's own name; if you intend to publish a commercial fork or derivative, consider choosing a different name to avoid confusion.
+ZipFlash was previously published as **WinZip** (v1.0.0 and v1.1.0) and was renamed in v1.1.1 to avoid confusion with Corel Corporation's commercial WinZip product. ZipFlash is an independent open-source project and is not affiliated with Corel Corporation or any other archive software vendor. Releases up to v1.1.0 remain available under their original names as project history.

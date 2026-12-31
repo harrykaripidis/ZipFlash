@@ -1,27 +1,27 @@
 <#
 .SYNOPSIS
-    Builds the WinZip Windows 11 shell extension (WinZip.ShellExtension.dll) and its sparse MSIX package.
+    Builds the ZipFlash Windows 11 shell extension (ZipFlash.ShellExtension.dll) and its sparse MSIX package.
 
 .DESCRIPTION
-    Compiles shell\WinZipShellExt\WinZipShellExt.cpp with MSVC (x64), stages the integration layout,
-    packs WinZip.ShellExtension.msix with makeappx (/nv, sparse package), and signs it with a
+    Compiles shell\ZipFlashShellExt\ZipFlashShellExt.cpp with MSVC (x64), stages the integration layout,
+    packs ZipFlash.ShellExtension.msix with makeappx (/nv, sparse package), and signs it with a
     self-signed code-signing certificate whose subject matches the manifest Publisher.
 
     Output layout (default: dist\shell, which is git-ignored):
 
       dist\shell\
-        WinZip.ShellExtension.pfx              signing key (never ship this file)
+        ZipFlash.ShellExtension.pfx              signing key (never ship this file)
         integration\                           copied to <app>\integration (installer / portable zip)
-          WinZip.ShellExtension.dll            x64 in-proc COM server (IExplorerCommand)
+          ZipFlash.ShellExtension.dll            x64 in-proc COM server (IExplorerCommand)
           AppxManifest.xml                     sparse package manifest (loose registration)
-          WinZip.ShellExtension.msix           signed sparse package (Add-AppxPackage -Path)
-          WinZip.ShellExtension.cer            public signing certificate
+          ZipFlash.ShellExtension.msix           signed sparse package (Add-AppxPackage -Path)
+          ZipFlash.ShellExtension.cer            public signing certificate
           Assets\StoreLogo.png
           Assets\Square150x150Logo.png
           Assets\Square44x44Logo.png
 
     The manifest references payload files relative to an external location (the folder containing
-    WinZip.exe): WinZip.exe, integration\WinZip.ShellExtension.dll and integration\Assets\*.png.
+    ZipFlash.exe): ZipFlash.exe, integration\ZipFlash.ShellExtension.dll and integration\Assets\*.png.
 
     Requires: Windows 10 SDK (makeappx.exe, signtool.exe) and an MSVC x64 build tools installation
     (Visual Studio 2019/2022/2026 Build Tools or VS Code with the C++ workload). No admin rights are needed.
@@ -36,12 +36,12 @@
     pwsh -NoProfile -File shell\build-shell.ps1
 
 .EXAMPLE
-    pwsh -NoProfile -File shell\build-shell.ps1 -Version 1.1.0
+    pwsh -NoProfile -File shell\build-shell.ps1 -Version 1.1.1
 #>
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.1.1",
     [string]$OutputDir
 )
 
@@ -119,12 +119,12 @@ function Find-SdkTool {
 
 # --- Paths -------------------------------------------------------------------
 $repoRoot       = Split-Path -Parent $PSScriptRoot
-$sourceDir      = Join-Path $PSScriptRoot "WinZipShellExt"
+$sourceDir      = Join-Path $PSScriptRoot "ZipFlashShellExt"
 $packageDir     = Join-Path $PSScriptRoot "package"
 $assetsDir      = Join-Path $repoRoot "assets"
 $manifestSource = Join-Path $packageDir "AppxManifest.xml"
-$sourceFile     = Join-Path $sourceDir "WinZipShellExt.cpp"
-$defFile        = Join-Path $sourceDir "WinZipShellExt.def"
+$sourceFile     = Join-Path $sourceDir "ZipFlashShellExt.cpp"
+$defFile        = Join-Path $sourceDir "ZipFlashShellExt.def"
 
 if (-not $OutputDir) { $OutputDir = Join-Path $repoRoot "dist\shell" }
 $outDir = [System.IO.Path]::GetFullPath($OutputDir)
@@ -134,7 +134,7 @@ $pkgLayoutDir   = Join-Path $outDir "pkg-layout"
 
 $packageVersion = ConvertTo-PackageVersion $Version
 
-Write-Host "WinZip shell extension $Version (package version $packageVersion)" -ForegroundColor White
+Write-Host "ZipFlash shell extension $Version (package version $packageVersion)" -ForegroundColor White
 
 foreach ($required in @($sourceFile, $defFile, $manifestSource,
                         (Join-Path $assetsDir "logo-128.png"),
@@ -165,9 +165,9 @@ if (Test-Path -LiteralPath $outDir) { Remove-Item -LiteralPath $outDir -Recurse 
 New-Item -ItemType Directory -Path $integrationDir, (Join-Path $integrationDir "Assets"), $objDir, $pkgLayoutDir -Force | Out-Null
 
 # --- 2. Compile the native DLL ----------------------------------------------
-Write-Step "Compiling WinZip.ShellExtension.dll (x64, MSVC)"
-$dllPath = Join-Path $integrationDir "WinZip.ShellExtension.dll"
-$objPath = Join-Path $objDir "WinZipShellExt.obj"
+Write-Step "Compiling ZipFlash.ShellExtension.dll (x64, MSVC)"
+$dllPath = Join-Path $integrationDir "ZipFlash.ShellExtension.dll"
+$objPath = Join-Path $objDir "ZipFlashShellExt.obj"
 $buildCmd = Join-Path $objDir "build-dll.cmd"
 $clArgs = @(
     "/nologo", "/c", "/O2", "/MT", "/EHsc", "/std:c++17", "/utf-8", "/W4", "/GS",
@@ -176,7 +176,7 @@ $clArgs = @(
 ) -join " "
 $linkArgs = @(
     "/nologo", "/DLL", "/MACHINE:X64", "/OPT:REF", "/OPT:ICF", "/DYNAMICBASE", "/NXCOMPAT",
-    "/OUT:`"$dllPath`"", "/IMPLIB:`"$(Join-Path $objDir 'WinZip.ShellExtension.lib')`"", "/DEF:`"$defFile`"", "`"$objPath`"",
+    "/OUT:`"$dllPath`"", "/IMPLIB:`"$(Join-Path $objDir 'ZipFlash.ShellExtension.lib')`"", "/DEF:`"$defFile`"", "`"$objPath`"",
     "ole32.lib", "oleaut32.lib", "shell32.lib", "shlwapi.lib", "advapi32.lib", "user32.lib", "uuid.lib"
 ) -join " "
 $cmdContent = @(
@@ -193,7 +193,7 @@ $cmdContent = @(
 $compileOutput = & cmd.exe /d /c "`"$buildCmd`"" 2>&1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $dllPath -PathType Leaf)) {
     $compileOutput | ForEach-Object { Write-Host $_ }
-    throw "Compiling WinZip.ShellExtension.dll failed (exit code $LASTEXITCODE)."
+    throw "Compiling ZipFlash.ShellExtension.dll failed (exit code $LASTEXITCODE)."
 }
 # Surface compiler warnings, if any, without the banner noise.
 $compileOutput | Where-Object { $_ -match 'warning|error' } | ForEach-Object { Write-Host $_ }
@@ -226,15 +226,15 @@ foreach ($target in $assetMap.Keys) {
 }
 
 # Sparse package content: manifest + the footprint logo (Properties\Logo). Payload files
-# (WinZip.exe, integration\WinZip.ShellExtension.dll) are resolved from the external location.
+# (ZipFlash.exe, integration\ZipFlash.ShellExtension.dll) are resolved from the external location.
 Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $pkgLayoutDir "AppxManifest.xml") -Force
 New-Item -ItemType Directory -Path (Join-Path $pkgLayoutDir "integration\Assets") -Force | Out-Null
 Get-ChildItem -LiteralPath $assetStageDir -File | Copy-Item -Destination (Join-Path $pkgLayoutDir "integration\Assets") -Force
 # The shell also resolves VisualElements logos from the external location; they ship in integration\Assets.
 
 # --- 4. Pack the sparse MSIX ------------------------------------------------
-Write-Step "Packing WinZip.ShellExtension.msix (makeappx /nv)"
-$msixPath = Join-Path $integrationDir "WinZip.ShellExtension.msix"
+Write-Step "Packing ZipFlash.ShellExtension.msix (makeappx /nv)"
+$msixPath = Join-Path $integrationDir "ZipFlash.ShellExtension.msix"
 $makeAppxOutput = & $makeAppx pack /o /nv /d $pkgLayoutDir /p $msixPath 2>&1
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $msixPath -PathType Leaf)) {
     $makeAppxOutput | ForEach-Object { Write-Host $_ }
@@ -243,9 +243,9 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $msixPath -PathType Lea
 Write-Host ("Packed {0} ({1:N0} bytes)" -f $msixPath, (Get-Item -LiteralPath $msixPath).Length)
 
 # --- 5. Sign with a fresh self-signed code-signing certificate --------------
-Write-Step "Signing WinZip.ShellExtension.msix (certificate subject: $publisher)"
-$pfxPath = Join-Path $outDir "WinZip.ShellExtension.pfx"
-$cerPath = Join-Path $integrationDir "WinZip.ShellExtension.cer"
+Write-Step "Signing ZipFlash.ShellExtension.msix (certificate subject: $publisher)"
+$pfxPath = Join-Path $outDir "ZipFlash.ShellExtension.pfx"
+$cerPath = Join-Path $integrationDir "ZipFlash.ShellExtension.cer"
 $randomBytes = [byte[]]::new(24)
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)
 $pfxPassword = ($randomBytes | ForEach-Object { $_.ToString("x2") }) -join ""
