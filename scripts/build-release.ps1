@@ -10,8 +10,12 @@
     and the documentation files), zips it, compiles installer\zipflash.iss with Inno Setup 6, and writes
     dist\SHA256SUMS.txt.
 
+    The installer is also written as dist\WinZip-<Version>-win-x64-setup.exe (byte-identical). WinZip
+    1.0/1.1 updaters only recognize assets whose names start with "WinZip-", so this compatibility copy
+    lets existing WinZip installations discover and install the renamed ZipFlash release.
+
 .PARAMETER Version
-    Release version, for example 1.1.0. A leading "v" is stripped.
+    Release version, for example 1.1.1. A leading "v" is stripped.
 
 .PARAMETER SkipTests
     Skip running the ZipFlash.Core test suite.
@@ -65,7 +69,9 @@ $portableDir  = Join-Path $distDir $portableName
 $portableZip  = Join-Path $distDir "$portableName.zip"
 $setupName    = "ZipFlash-$Version-win-x64-setup.exe"
 $setupExe     = Join-Path $distDir $setupName
-$checksums    = Join-Path $distDir "SHA256SUMS.txt"
+$legacySetupName = "WinZip-$Version-win-x64-setup.exe"
+$legacySetupExe  = Join-Path $distDir $legacySetupName
+$checksums       = Join-Path $distDir "SHA256SUMS.txt"
 
 # --- Preflight ---------------------------------------------------------------
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
@@ -210,9 +216,16 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
     if (-not (Test-Path -LiteralPath $setupExe -PathType Leaf)) { throw "Installer was not produced at $setupExe." }
 
+    # Compatibility copy for WinZip 1.0/1.1 updaters, which only recognize "WinZip-*" asset names.
+    Write-Step "Writing legacy updater bridge $legacySetupName"
+    Copy-Item -LiteralPath $setupExe -Destination $legacySetupExe -Force
+    if ((Get-FileHash -LiteralPath $setupExe -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $legacySetupExe -Algorithm SHA256).Hash) {
+        throw "Legacy compatibility installer does not match $setupName."
+    }
+
     # --- 6. Checksums --------------------------------------------------------
     Write-Step "Writing dist\SHA256SUMS.txt"
-    $hashLines = foreach ($artifact in @($portableZip, $setupExe)) {
+    $hashLines = foreach ($artifact in @($portableZip, $setupExe, $legacySetupExe)) {
         $hash = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
         "$hash  $(Split-Path -Leaf $artifact)"
     }
@@ -221,7 +234,7 @@ try {
 
     # --- 7. Summary ----------------------------------------------------------
     Write-Host "`nRelease artifacts:" -ForegroundColor Green
-    foreach ($artifact in @($portableZip, $setupExe, $checksums)) {
+    foreach ($artifact in @($portableZip, $setupExe, $legacySetupExe, $checksums)) {
         $item = Get-Item -LiteralPath $artifact
         Write-Host ("  {0,-46} {1,10:N2} MB" -f $item.Name, ($item.Length / 1MB))
     }

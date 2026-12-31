@@ -130,3 +130,87 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoLogo -N
 ; store open fails and is swallowed silently. The encoded script is:
 ;   $subj='CN=ZipFlash Contributors';foreach($n in @('TrustedPeople','Root')){$s=[System.Security.Cryptography.X509Certificates.X509Store]::new($n,'LocalMachine');try{$s.Open('ReadWrite');@($s.Certificates|Where-Object{$_.Subject -eq $subj})|ForEach-Object{$s.Remove($_)}}catch{}finally{$s.Close()}}
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand JABzAHUAYgBqAD0AJwBDAE4APQBXAGkAbgBaAGkAcAAgAEMAbwBuAHQAcgBpAGIAdQB0AG8AcgBzACcAOwBmAG8AcgBlAGEAYwBoACgAJABuACAAaQBuACAAQAAoACcAVAByAHUAcwB0AGUAZABQAGUAbwBwAGwAZQAnACwAJwBSAG8AbwB0ACcAKQApAHsAJABzAD0AWwBTAHkAcwB0AGUAbQAuAFMAZQBjAHUAcgBpAHQAeQAuAEMAcgB5AHAAdABvAGcAcgBhAHAAaAB5AC4AWAA1ADAAOQBDAGUAcgB0AGkAZgBpAGMAYQB0AGUAcwAuAFgANQAwADkAUwB0AG8AcgBlAF0AOgA6AG4AZQB3ACgAJABuACwAJwBMAG8AYwBhAGwATQBhAGMAaABpAG4AZQAnACkAOwB0AHIAeQB7ACQAcwAuAE8AcABlAG4AKAAnAFIAZQBhAGQAVwByAGkAdABlACcAKQA7AEAAKAAkAHMALgBDAGUAcgB0AGkAZgBpAGMAYQB0AGUAcwB8AFcAaABlAHIAZQAtAE8AYgBqAGUAYwB0AHsAJABfAC4AUwB1AGIAagBlAGMAdAAgAC0AZQBxACAAJABzAHUAYgBqAH0AKQB8AEYAbwByAEUAYQBjAGgALQBPAGIAagBlAGMAdAB7ACQAcwAuAFIAZQBtAG8AdgBlACgAJABfACkAfQB9AGMAYQB0AGMAaAB7AH0AZgBpAG4AYQBsAGwAeQB7ACQAcwAuAEMAbABvAHMAZQAoACkAfQB9AA=="; Flags: runhidden waituntilterminated; RunOnceId: "ZipFlashRemoveShellExtensionCertTrust"
+
+[Code]
+// ZipFlash was previously published as WinZip (AppId below). Older WinZip 1.0/1.1 installations use a
+// different AppId, so Inno Setup won't replace them automatically. When a ZipFlash setup is launched by
+// an old WinZip updater (or run manually on a machine that still has WinZip), silently uninstall the old
+// WinZip first so the rename doesn't leave two archive managers, two context menus and stale registry
+// entries behind.
+const
+  LegacyWinZipAppId = '{CB3DFC98-58D5-4AF9-BE93-91B2F8BFAAF5}_is1';
+
+function ExtractExecutablePath(const CommandLine: String): String;
+var
+  S: String;
+  ClosingQuote: Integer;
+begin
+  S := Trim(CommandLine);
+  if (Length(S) > 0) and (S[1] = '"') then
+  begin
+    Delete(S, 1, 1);
+    ClosingQuote := Pos('"', S);
+    if ClosingQuote > 0 then
+      S := Copy(S, 1, ClosingQuote - 1);
+  end;
+  Result := S;
+end;
+
+function LegacyWinZipUninstallerIn(RootKey: Integer): String;
+var
+  Value: String;
+  ExePath: String;
+begin
+  Result := '';
+  if RegQueryStringValue(RootKey, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + LegacyWinZipAppId, 'UninstallString', Value) then
+  begin
+    ExePath := ExtractExecutablePath(Value);
+    if FileExists(ExePath) then
+      Result := ExePath;
+  end;
+end;
+
+function FindLegacyWinZipUninstaller(): String;
+begin
+  Result := LegacyWinZipUninstallerIn(HKCU);
+  if Result <> '' then Exit;
+  Result := LegacyWinZipUninstallerIn(HKCU32);
+  if Result <> '' then Exit;
+  Result := LegacyWinZipUninstallerIn(HKCU64);
+  if Result <> '' then Exit;
+  Result := LegacyWinZipUninstallerIn(HKLM);
+  if Result <> '' then Exit;
+  Result := LegacyWinZipUninstallerIn(HKLM32);
+  if Result <> '' then Exit;
+  Result := LegacyWinZipUninstallerIn(HKLM64);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Uninstaller: String;
+  ResultCode: Integer;
+begin
+  Result := '';
+  NeedsRestart := False;
+
+  Uninstaller := FindLegacyWinZipUninstaller();
+  if Uninstaller = '' then Exit;
+
+  // When the old WinZip updater launched this setup, its process is still shutting down. Give it a
+  // moment to exit so its uninstaller doesn't run into files that are still open.
+  Sleep(1500);
+
+  Log('Previous WinZip installation found; uninstalling it before installing ZipFlash: ' + Uninstaller);
+  if Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log('Previous WinZip uninstaller finished with exit code ' + IntToStr(ResultCode))
+  else
+    Log('Could not start the previous WinZip uninstaller (error ' + IntToStr(ResultCode) + '); continuing with the ZipFlash install.');
+
+  // WinZip's uninstaller can leave an empty Software\WinZip key behind; remove any leftovers.
+  if RegKeyExists(HKCU, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKCU, 'Software\WinZip');
+  if RegKeyExists(HKCU32, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKCU32, 'Software\WinZip');
+  if RegKeyExists(HKCU64, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKCU64, 'Software\WinZip');
+  if RegKeyExists(HKLM, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKLM, 'Software\WinZip');
+  if RegKeyExists(HKLM32, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKLM32, 'Software\WinZip');
+  if RegKeyExists(HKLM64, 'Software\WinZip') then RegDeleteKeyIncludingSubkeys(HKLM64, 'Software\WinZip');
+end;

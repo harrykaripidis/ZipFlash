@@ -270,13 +270,22 @@ jobs:
           if (-not (Test-Path $setup -PathType Leaf)) { throw "Installer was not produced at $setup." }
           Write-Host "Built $setup ($((Get-Item $setup).Length) bytes)"
 
+          # WinZip 1.0/1.1 updaters only recognize "WinZip-*" release assets. A byte-identical copy under
+          # the old name lets existing WinZip installations detect this release and upgrade to ZipFlash.
+          $legacySetup = "dist\WinZip-$env:VERSION-win-x64-setup.exe"
+          Copy-Item -LiteralPath $setup -Destination $legacySetup -Force
+          $setupHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+          $legacyHash = (Get-FileHash -LiteralPath $legacySetup -Algorithm SHA256).Hash
+          if ($setupHash -ne $legacyHash) { throw "Legacy compatibility installer does not match $setup." }
+          Write-Host "Wrote legacy updater bridge $legacySetup"
+
       - name: Generate checksums
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
 
           $version = $env:VERSION
-          $lines = foreach ($name in @("ZipFlash-$version-win-x64-portable.zip", "ZipFlash-$version-win-x64-setup.exe")) {
+          $lines = foreach ($name in @("ZipFlash-$version-win-x64-portable.zip", "ZipFlash-$version-win-x64-setup.exe", "WinZip-$version-win-x64-setup.exe")) {
             $path = Join-Path "dist" $name
             if (-not (Test-Path $path -PathType Leaf)) { throw "Missing release artifact: $path" }
             $hash = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -297,6 +306,7 @@ jobs:
           path: |
             dist/ZipFlash-${{ env.VERSION }}-win-x64-portable.zip
             dist/ZipFlash-${{ env.VERSION }}-win-x64-setup.exe
+            dist/WinZip-${{ env.VERSION }}-win-x64-setup.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
@@ -313,6 +323,7 @@ jobs:
           $assets = @(
             "dist\ZipFlash-$version-win-x64-portable.zip",
             "dist\ZipFlash-$version-win-x64-setup.exe",
+            "dist\WinZip-$version-win-x64-setup.exe",
             "dist\SHA256SUMS.txt"
           )
           foreach ($asset in $assets) {

@@ -104,6 +104,7 @@ Get the latest release from the [Releases page](https://github.com/harrykaripidi
 | --- | --- |
 | `ZipFlash-1.1.1-win-x64-portable.zip` | **Portable build.** Self-contained single-file `ZipFlash.exe` plus `7z.exe`, `7z.dll`, and `portable.flag` (which keeps settings next to the executable). Extract anywhere and run. |
 | `ZipFlash-1.1.1-win-x64-setup.exe` | **Installer.** Built with Inno Setup; installs per-machine into Program Files and creates Start Menu and Desktop shortcuts. |
+| `WinZip-1.1.1-win-x64-setup.exe` | **Legacy updater bridge.** Byte-identical copy of the installer under the old WinZip asset name, so WinZip 1.0/1.1 installations (whose updater only recognizes `WinZip-*` files) can discover this release and upgrade to ZipFlash. Installing it uninstalls the old WinZip. |
 | `SHA256SUMS.txt` | SHA-256 checksums for the release assets. |
 
 ## Usage
@@ -181,6 +182,7 @@ ZipFlash updates itself from the [GitHub Releases](https://github.com/harrykarip
 - **Manual check** — use **Check now** in Settings or **Check for updates** on the About page to see the release notes and download size before updating.
 - **Always the normal installer** — updates download `ZipFlash-<version>-win-x64-setup.exe` (the regular Windows setup, never the portable archive), then ZipFlash closes and hands over to the setup program.
 - **Verified downloads** — files are checked against the release's `SHA256SUMS.txt` when it is published, and nothing runs if the checksum doesn't match.
+- **Updating from WinZip (v1.0.0 / v1.1.0)** — those releases check the renamed repository through GitHub's redirect, but their updater only recognizes `WinZip-*` assets. Each release therefore also publishes `WinZip-<version>-win-x64-setup.exe` (identical to the ZipFlash setup). When a WinZip installation runs it, the ZipFlash installer first uninstalls the old WinZip and then installs ZipFlash; WinZip 1.0.0 and 1.1.0 end up on the latest version in one step. From ZipFlash 1.1.1 onward the normal `ZipFlash-*` updater is used.
 
 ## Build from source
 

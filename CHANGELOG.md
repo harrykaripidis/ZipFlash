@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Everything now uses the ZipFlash name: `ZipFlash.exe` and the `ZipFlash.Core` / `ZipFlash.App` projects, portable/setup artifacts (`ZipFlash-1.1.1-win-x64-portable.zip`, `ZipFlash-1.1.1-win-x64-setup.exe`), installer identity and shell integration, registry keys (`Software\ZipFlash`), ProgID (`ZipFlash.Archive`), Windows 11 sparse package and shell extension (`ZipFlash.ShellExtension.dll`, `ZipFlash.ShellExtension.msix`, CLSID `{C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}`), environment variables (`ZIPFLASH_7Z`, `ZIPFLASH_PORTABLE`, `ZIPFLASH_START_PAGE`, `ZIPFLASH_NO_UPDATE_CHECK`), docs, settings and UI text (English and Greek).
 - GitHub repository renamed to [`harrykaripidis/ZipFlash`](https://github.com/harrykaripidis/ZipFlash); the update feed now points there. Releases v1.0.0 and v1.1.0 remain available under their original WinZip names as history.
 
+### Fixed
+
+- **Existing WinZip installations can now find and install the renamed app.** WinZip 1.0.0/1.1.0 checks the renamed repository correctly through GitHub's redirect, but its updater only recognizes release assets whose names start with `WinZip-`. The first 1.1.1 upload had only `ZipFlash-*` assets, so the old app treated the release as having no installable file and reported no new updates. The re-uploaded release adds `WinZip-1.1.1-win-x64-setup.exe`, a byte-identical copy of the ZipFlash setup (also listed in `SHA256SUMS.txt`), so the old WinZip updater sees the release, verifies its checksum and downloads it. Each future release includes the same `WinZip-<version>-win-x64-setup.exe` compatibility copy.
+- **Upgrading from WinZip no longer leaves a second app behind.** The ZipFlash installer now detects an existing WinZip 1.0/1.1 installation (per-user or per-machine, under the old AppId) and silently runs its uninstaller before installing ZipFlash. This removes the old program files, Start-menu entries, Explorer verbs, registry keys and the old `WinZip.ShellExtension` Windows 11 package/certificate trust before registering ZipFlash.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
@@ -84,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ZipFlash is an independent open-source project and is not affiliated with Corel Corporation or the commercial ZipFlash product.
 
 [Unreleased]: https://github.com/harrykaripidis/ZipFlash/commits/main
+[1.1.1]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.1.1
 [1.1.1]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.1.1
 [1.1.0]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.1.0
 [1.0.0]: https://github.com/harrykaripidis/ZipFlash/releases/tag/v1.0.0
