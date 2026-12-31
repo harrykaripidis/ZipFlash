@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-12-31 — ZipFlash (Renamed)
+## [1.1.1] - 2026-12-31 — ZipFlash 1.1.1 (Renamed)
 
 ### Changed
 
-- **Renamed the project from WinZip to ZipFlash** to avoid confusion with Corel Corporation's commercial WinZip product (nothing else changed in the app's feature set). The release title is **ZipFlash (Renamed)**.
+- **Renamed the project from WinZip to ZipFlash** to avoid confusion with Corel Corporation's commercial WinZip product (nothing else changed in the app's feature set). The release title is **ZipFlash 1.1.1 (Renamed)**.
 - Everything now uses the ZipFlash name: `ZipFlash.exe` and the `ZipFlash.Core` / `ZipFlash.App` projects, portable/setup artifacts (`ZipFlash-1.1.1-win-x64-portable.zip`, `ZipFlash-1.1.1-win-x64-setup.exe`), installer identity and shell integration, registry keys (`Software\ZipFlash`), ProgID (`ZipFlash.Archive`), Windows 11 sparse package and shell extension (`ZipFlash.ShellExtension.dll`, `ZipFlash.ShellExtension.msix`, CLSID `{C4F1D2B8-7A55-4E63-9B0D-2F6E8A1C5D42}`), environment variables (`ZIPFLASH_7Z`, `ZIPFLASH_PORTABLE`, `ZIPFLASH_START_PAGE`, `ZIPFLASH_NO_UPDATE_CHECK`), docs, settings and UI text (English and Greek).
 - GitHub repository renamed to [`harrykaripidis/ZipFlash`](https://github.com/harrykaripidis/ZipFlash); the update feed now points there. Releases v1.0.0 and v1.1.0 remain available under their original WinZip names as history.
 
