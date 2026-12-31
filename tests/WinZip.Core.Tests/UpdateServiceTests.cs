@@ -851,6 +851,44 @@ public class UpdateServiceTests
     }
 
     [Fact]
+    public void CreatePortableApplyScript_CanWaitForTheUpdatingProcessIdOnly()
+    {
+        using var workspace = new TempWorkspace();
+        var appDir = workspace.PathOf("WinZip");
+        Directory.CreateDirectory(appDir);
+        var zipPath = workspace.PathOf(PortableName);
+        File.WriteAllBytes(zipPath, [1, 2, 3]);
+        var asset = new UpdateAsset(PortableName, PortableUrl, 3);
+        using var service = new UpdateService();
+
+        var scriptPath = service.CreatePortableApplyScript(asset, zipPath, appDir, waitForProcessId: 4242);
+        try
+        {
+            var script = File.ReadAllText(scriptPath);
+            Assert.Contains("set \"WAIT_PID=4242\"", script);
+            Assert.Contains("tasklist /FI \"PID eq %WAIT_PID%\" /NH 2>nul | find \" %WAIT_PID% \" >nul", script);
+            Assert.Contains("if defined WAIT_PID goto :wait_pid", script);
+
+            // Without a process id the script keeps the image-name fallback.
+            var fallbackPath = service.CreatePortableApplyScript(asset, zipPath, appDir);
+            try
+            {
+                var fallback = File.ReadAllText(fallbackPath);
+                Assert.Contains("set \"WAIT_PID=\"", fallback);
+                Assert.Contains("tasklist /FI \"IMAGENAME eq WinZip.exe\"", fallback);
+            }
+            finally
+            {
+                try { File.Delete(fallbackPath); } catch { /* best effort */ }
+            }
+        }
+        finally
+        {
+            try { File.Delete(scriptPath); } catch { /* best effort */ }
+        }
+    }
+
+    [Fact]
     public void CreatePortableApplyScript_DoublesPercentSignsInPaths()
     {
         using var workspace = new TempWorkspace();

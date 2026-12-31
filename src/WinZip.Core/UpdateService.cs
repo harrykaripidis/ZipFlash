@@ -646,11 +646,15 @@ public sealed class UpdateService : IDisposable
     /// over <paramref name="appBaseDirectory"/> (with the bundled <c>7z.exe</c>, falling back to PowerShell's
     /// <c>Expand-Archive</c>), restarts WinZip and finally deletes the archive and the script itself.
     /// </summary>
+    /// <param name="waitForProcessId">
+    /// Optional process id of the WinZip instance that is updating itself. When supplied, the script waits for that
+    /// specific process instead of every <c>WinZip.exe</c> on the machine, so other open WinZip windows don't block the update.
+    /// </param>
     /// <returns>Full path of the generated script.</returns>
     /// <exception cref="FileNotFoundException">The downloaded ZIP doesn't exist.</exception>
     /// <exception cref="DirectoryNotFoundException"><paramref name="appBaseDirectory"/> doesn't exist.</exception>
     /// <exception cref="UpdateCheckException">The script couldn't be written to the temporary folder.</exception>
-    public string CreatePortableApplyScript(UpdateAsset portableAsset, string downloadedZipPath, string appBaseDirectory)
+    public string CreatePortableApplyScript(UpdateAsset portableAsset, string downloadedZipPath, string appBaseDirectory, int? waitForProcessId = null)
     {
         ArgumentNullException.ThrowIfNull(portableAsset);
         ArgumentException.ThrowIfNullOrWhiteSpace(downloadedZipPath);
@@ -673,7 +677,7 @@ public sealed class UpdateService : IDisposable
         try
         {
             Directory.CreateDirectory(updatesDir);
-            File.WriteAllText(scriptPath, BuildPortableApplyScript(appDir, zipPath), GetScriptEncoding());
+            File.WriteAllText(scriptPath, BuildPortableApplyScript(appDir, zipPath, waitForProcessId), GetScriptEncoding());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -701,24 +705,31 @@ public sealed class UpdateService : IDisposable
         };
     }
 
-    private static string BuildPortableApplyScript(string appDir, string zipPath)
+    private static string BuildPortableApplyScript(string appDir, string zipPath, int? waitForProcessId)
     {
         var appDirLiteral = EscapeBatchLiteral(appDir);
         var zipPathLiteral = EscapeBatchLiteral(zipPath);
+        var waitPid = waitForProcessId is > 0 ? waitForProcessId.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
 
         var sb = new StringBuilder();
         sb.AppendLine("@echo off");
         sb.AppendLine("setlocal");
         sb.AppendLine($"set \"APP_DIR={appDirLiteral}\"");
         sb.AppendLine($"set \"ZIP_PATH={zipPathLiteral}\"");
+        sb.AppendLine($"set \"WAIT_PID={waitPid}\"");
         sb.AppendLine("set \"WINZIP_UPDATE_DIR=%APP_DIR%\"");
         sb.AppendLine("set \"WINZIP_UPDATE_ZIP=%ZIP_PATH%\"");
         sb.AppendLine("set \"SELF_PATH=%~f0\"");
-        sb.AppendLine("rem Give the app a moment to close, then wait until WinZip.exe has exited.");
+        sb.AppendLine("rem Give the app a moment to close, then wait until the updating WinZip process has exited.");
         sb.AppendLine("ping -n 3 127.0.0.1 >nul");
         sb.AppendLine("set \"WAIT_COUNT=0\"");
         sb.AppendLine(":waitloop");
+        sb.AppendLine("if defined WAIT_PID goto :wait_pid");
         sb.AppendLine("tasklist /FI \"IMAGENAME eq WinZip.exe\" /NH 2>nul | find /I \"WinZip.exe\" >nul");
+        sb.AppendLine("goto :wait_check");
+        sb.AppendLine(":wait_pid");
+        sb.AppendLine("tasklist /FI \"PID eq %WAIT_PID%\" /NH 2>nul | find \" %WAIT_PID% \" >nul");
+        sb.AppendLine(":wait_check");
         sb.AppendLine("if errorlevel 1 goto :apply");
         sb.AppendLine("set /a WAIT_COUNT+=1");
         sb.AppendLine("if %WAIT_COUNT% GEQ 60 goto :cleanup");

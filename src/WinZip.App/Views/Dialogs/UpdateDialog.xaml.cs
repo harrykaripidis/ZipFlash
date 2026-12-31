@@ -335,7 +335,7 @@ public partial class UpdateDialog : Window
             }
             else if (UsesPortableFlow)
             {
-                var scriptPath = _service.CreatePortableApplyScript(_update.PortableAsset!, _downloadPath, AppContext.BaseDirectory);
+                var scriptPath = _service.CreatePortableApplyScript(_update.PortableAsset!, _downloadPath, AppContext.BaseDirectory, Environment.ProcessId);
                 Process.Start(_service.CreatePortableLauncherStartInfo(scriptPath));
             }
             else
