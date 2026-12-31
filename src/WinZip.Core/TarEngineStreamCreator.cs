@@ -268,6 +268,11 @@ internal static class TarEngineStreamCreator
                 KillQuietly(process);
                 throw new WinZipException(TarGzCreator.MapIoErrorMessage(ex), ex);
             }
+            catch
+            {
+                KillQuietly(process);
+                throw;
+            }
         }
         finally
         {
@@ -299,7 +304,13 @@ internal static class TarEngineStreamCreator
     {
         try
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+                // Wait for the engine to actually exit so it releases the partially written archive before the
+                // caller removes it (otherwise deletion can race with 7-Zip closing its file handle).
+                process.WaitForExit(5000);
+            }
         }
         catch
         {

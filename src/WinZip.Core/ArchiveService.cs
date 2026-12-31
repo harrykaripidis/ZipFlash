@@ -466,6 +466,23 @@ public sealed class ArchiveService
 
     internal static void TryDeleteFile(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); } catch { /* ignore */ }
+        // Retry briefly: a just-killed engine (or antivirus scanner) may still hold the file for a few milliseconds.
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            try
+            {
+                if (!File.Exists(path)) return;
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+                File.Delete(path);
+                return;
+            }
+            catch (FileNotFoundException) { return; }
+            catch (DirectoryNotFoundException) { return; }
+            catch (IOException) { Thread.Sleep(50); }
+            catch (UnauthorizedAccessException) { Thread.Sleep(50); }
+            catch { return; }
+        }
     }
 }
